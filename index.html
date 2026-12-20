@@ -2,227 +2,324 @@
 <html lang="th">
 
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-    <title>bodiVAI Alpha 0.7</title>
-    <style>
-        * {
-            box-sizing: border-box
-        }
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>bodiVAI Alpha 0.8</title>
+  <style>
+    * {
+      box-sizing: border-box
+    }
 
-        body {
-            margin: 0;
-            background: linear-gradient(145deg, #626772, #343941 35%, #101216) fixed;
-            color: #f5f8fa;
-            font: 16px -apple-system, BlinkMacSystemFont, sans-serif
-        }
+    body {
+      margin: 0;
+      background: linear-gradient(145deg, #626772, #343941 35%, #101216) fixed;
+      color: #f5f8fa;
+      font: 16px -apple-system, BlinkMacSystemFont, sans-serif
+    }
 
-        main {
-            max-width: 650px;
-            margin: auto;
-            padding: 22px 16px 125px
-        }
+    main {
+      max-width: 650px;
+      margin: auto;
+      padding: 22px 16px 125px
+    }
 
-        h1 {
-            font-size: 32px
-        }
+    h1 {
+      font-size: 32px
+    }
 
-        small {
-            color: #c1cbd4
-        }
+    small {
+      color: #c1cbd4
+    }
 
-        b.brand {
-            font-size: 30px
-        }
+    b.brand {
+      font-size: 30px
+    }
 
-        .blue {
-            color: #65d9ff
-        }
+    .blue {
+      color: #65d9ff
+    }
 
-        .camera {
-            position: relative;
-            overflow: hidden;
-            border-radius: 24px;
-            background: #101216;
-            aspect-ratio: 4/3
-        }
+    .camera {
+      position: relative;
+      overflow: hidden;
+      border-radius: 24px;
+      background: #101216;
+      aspect-ratio: 4/3
+    }
 
-        video,
-        canvas.overlay {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            inset: 0
-        }
+    video,
+    canvas.overlay {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      inset: 0
+    }
 
-        canvas.overlay {
-            pointer-events: none
-        }
+    canvas.overlay {
+      pointer-events: none
+    }
 
-        #status {
-            position: absolute;
-            top: 12px;
-            left: 12px;
-            background: #101216dd;
-            padding: 9px;
-            border-radius: 12px;
-            font-size: 12px;
-            color: #91ddf8
-        }
+    #status {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: #101216dd;
+      padding: 9px;
+      border-radius: 12px;
+      font-size: 12px;
+      color: #91ddf8
+    }
 
-        button,
-        input {
-            font: inherit;
-            border-radius: 14px;
-            padding: 12px;
-            border: 1px solid #ffffff25
-        }
+    button,
+    input {
+      font: inherit;
+      border-radius: 14px;
+      padding: 12px;
+      border: 1px solid #ffffff25
+    }
 
-        button {
-            background: #ffffff15;
-            color: white;
-            cursor: pointer
-        }
+    button {
+      background: #ffffff15;
+      color: white;
+      cursor: pointer
+    }
 
-        button.primary {
-            background: linear-gradient(110deg, #baf3ff, #00b8e3);
-            color: #10232c;
-            font-weight: bold
-        }
+    button.primary {
+      background: linear-gradient(110deg, #baf3ff, #00b8e3);
+      color: #10232c;
+      font-weight: bold
+    }
 
-        input {
-            width: 100%;
-            background: #101216;
-            color: white;
-            margin: 8px 0
-        }
+    input {
+      width: 100%;
+      background: #101216;
+      color: white;
+      margin: 8px 0
+    }
 
-        .card {
-            background: #ffffff0c;
-            border: 1px solid #ffffff20;
-            border-radius: 20px;
-            padding: 16px;
-            margin: 14px 0;
-            overflow-wrap: anywhere
-        }
+    .card {
+      background: #ffffff0c;
+      border: 1px solid #ffffff20;
+      border-radius: 20px;
+      padding: 16px;
+      margin: 14px 0;
+      overflow-wrap: anywhere
+    }
 
-        .controls {
-            display: flex;
-            gap: 8px;
-            margin: 12px 0
-        }
+    .controls {
+      display: flex;
+      gap: 8px;
+      margin: 12px 0
+    }
 
-        .controls button {
-            flex: 1
-        }
+    .controls button {
+      flex: 1
+    }
 
-        nav {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background: #15171cf5;
-            display: flex;
-            justify-content: center;
-            padding: 10px 0 calc(10px + env(safe-area-inset-bottom));
-            gap: 5px
-        }
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #15171cf5;
+      display: flex;
+      justify-content: center;
+      padding: 10px 0 calc(10px + env(safe-area-inset-bottom));
+      gap: 5px
+    }
 
-        nav button {
-            border: 0;
-            background: none;
-            font-size: 13px
-        }
+    nav button {
+      border: 0;
+      background: none;
+      font-size: 13px
+    }
 
-        nav button.active {
-            color: #65d9ff
-        }
+    nav button.active {
+      color: #65d9ff
+    }
 
-        .metrics {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 6px
-        }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px
+    }
 
-        .metrics div {
-            background: #ffffff0d;
-            padding: 8px;
-            border-radius: 9px;
-            text-align: center;
-            font-size: 13px
-        }
+    .metrics div {
+      background: #ffffff0d;
+      padding: 8px;
+      border-radius: 9px;
+      text-align: center;
+      font-size: 13px
+    }
 
-        pre {
-            white-space: pre-wrap;
-            font-size: 12px
-        }
+    pre {
+      white-space: pre-wrap;
+      font-size: 12px
+    }
 
-        [hidden] {
-            display: none !important
-        }
-    </style>
+    [hidden] {
+      display: none !important
+    }
+  </style>
 </head>
 
 <body>
-    <main><b class="brand">bodiV<span class="blue">AI</span></b>
-        <p><small>LIVE NUTRITION · ALPHA 0.7</small></p>
-        <section id="scan">
-            <h1>Scan your food.</h1>
-            <div class="card" id="setup"><label>รหัสทดสอบส่วนตัว (ไม่ใช่ Gemini API Key)<input id="token"
-                        type="password" autocomplete="off"
-                        placeholder="BODIVAI_TEST_TOKEN"></label><small>เก็บรหัสในแท็บนี้เท่านั้น ภาพจากกล้องจะส่งไป
-                    Gemini เมื่อเปิด AI</small>
-                <p id="authstate"></p><button id="forget" type="button">ล้างรหัสทดสอบ</button>
-            </div>
-            <div class="camera"><video id="video" autoplay muted playsinline></video><canvas id="overlay"
-                    class="overlay"></canvas>
-                <div id="status">CAMERA OFF</div>
-            </div>
-            <div class="controls"><button id="start" class="primary">เปิดกล้อง</button><button
-                    id="again">วิเคราะห์ใหม่</button><button id="stop">หยุด</button></div>
-            <p id="message">เปิดกล้องแล้วเล็งอาหาร</p>
-            <div id="results"></div>
-            <div id="product"></div>
-            <details class="card">
-                <summary>Developer Monitor</summary>
-                <pre id="debug"></pre>
-            </details>
-        </section>
-        <section id="other" hidden></section>
-    </main>
-    <nav><button data-tab="Today">⌂ Today</button><button data-tab="Plan">▦ Plan</button><button data-tab="Scan"
-            class="active">◎ Scan</button><button data-tab="Journal">▤ Journal</button><button data-tab="Body">♡
-            Body</button></nav>
-    <script>
-        const $ = id => document.getElementById(id), endpoint = 'https://bodivai-vision.nuchiiz-pk.workers.dev/analyze';
-        let stream, model, reader, session = 0, active = false, token = '', calls = 0, busy = false, local = [], ai = [], lastSig = null, lastRequest = 0, force = true, barcode = '', product = null, debug = {}, aiSig = null, sceneChanged = false;
-        try { token = sessionStorage.getItem("bodiTestToken") || "" } catch { }
-        function authState() { $("authstate").textContent = token ? "มีรหัสสำหรับแท็บนี้แล้ว" : "ยังไม่ได้ใส่รหัส"; }
-        let tracks = [], nextRequest = 0, failures = 0, blocked = false, barcodeBusy = false;
-        const LIMIT = 8, frame = document.createElement('canvas'), tiny = document.createElement('canvas'); tiny.width = 24; tiny.height = 18;
-        function log(k, v) { debug[k] = v; $('debug').textContent = Object.entries(debug).map(([a, b]) => a + ': ' + b).join('\n') + '\nGemini requests: ' + calls + '/' + LIMIT }
-        function msg(s) { $('message').textContent = s } function status(s) { $('status').textContent = s }
-        function capture(max = 768) { const v = $('video'); if (!v.videoWidth) return null; const r = Math.min(1, max / Math.max(v.videoWidth, v.videoHeight)); frame.width = Math.round(v.videoWidth * r); frame.height = Math.round(v.videoHeight * r); frame.getContext('2d').drawImage(v, 0, 0, frame.width, frame.height); return frame }
-        function signature() { tiny.getContext('2d').drawImage($('video'), 0, 0, 24, 18); return tiny.getContext('2d').getImageData(0, 0, 24, 18).data }
-        function diff(a, b) { if (!a || !b) return 255; let s = 0; for (let i = 0; i < a.length; i += 4)s += (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2])) / 3; return s / (a.length / 4) }
-        // Lightweight appearance tracking, independent of cloud inference.
-        const tracker = document.createElement('canvas'); tracker.width = 160; tracker.height = 120;
-        const tc = tracker.getContext('2d', { willReadFrequently: true });
-        function pixels() { tc.drawImage($('video'), 0, 0, 160, 120); return tc.getImageData(0, 0, 160, 120).data }
-        function patch(p, b) { const out = []; for (let j = 0; j < 8; j++)for (let i = 0; i < 8; i++) { const x = Math.max(0, Math.min(159, Math.round(b[0] + (i + .5) * b[2] / 8))), y = Math.max(0, Math.min(119, Math.round(b[1] + (j + .5) * b[3] / 8))), k = (y * 160 + x) * 4; out.push(p[k], p[k + 1], p[k + 2]) } return out }
-        function distance(a, b) { let d = 0; for (let i = 0; i < a.length; i++)d += Math.abs(a[i] - b[i]); return d / a.length }
-        function follow(t, p, wide = false) { let best = null, score = Infinity; const [x, y, w, h] = t.b; const r = wide ? 36 : 12, step = wide ? 4 : 3; for (const scale of [.85, 1, 1.15]) { const W = w * scale, H = h * scale; for (let dy = -r; dy <= r; dy += step)for (let dx = -r; dx <= r; dx += step) { const X = x + dx + (w - W) / 2, Y = y + dy + (h - H) / 2; if (X < 0 || Y < 0 || X + W > 160 || Y + H > 120) continue; const b = [X, Y, W, H], d = distance(t.ref, patch(p, b)); if (d < score) { score = d; best = b } } } if (best && score < 30) { t.b = best; t.misses = 0; return true } t.misses++; return false }
-        function draw() { const v = $('video'), c = $('overlay'); if (!v.videoWidth) return; if (c.width !== v.videoWidth || c.height !== v.videoHeight) { c.width = v.videoWidth; c.height = v.videoHeight } const ctx = c.getContext('2d'), w = c.width, h = c.height; ctx.clearRect(0, 0, w, h); ctx.lineWidth = Math.max(3, w / 250); ctx.font = `${Math.max(20, w / 30)}px sans-serif`; for (const t of tracks) { if (t.misses) continue; const [x, y, bw, bh] = t.b.map((n, i) => n * (i % 2 ? h / 120 : w / 160)); const text = (t.item.name_th || t.item.name_en || 'อาหาร') + (valid(t.item.estimated_kcal) ? ' ~' + Math.round(t.item.estimated_kcal) + ' kcal' : ''); ctx.strokeStyle = '#65d9ff'; ctx.strokeRect(x, y, bw, bh); const th = Math.max(30, w / 25), tw = Math.min(w, ctx.measureText(text).width + 16), xx = Math.max(0, Math.min(x, w - tw)), yy = Math.max(0, y - th); ctx.fillStyle = '#10232dee'; ctx.fillRect(xx, yy, tw, th); ctx.fillStyle = '#65d9ff'; ctx.fillText(text, xx + 8, yy + th * .75, tw - 16) } }
-        function stop() { active = false; session++; if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; $('video').srcObject = null; tracks = []; ai = []; $('overlay').getContext('2d').clearRect(0, 0, $('overlay').width, $('overlay').height); status('CAMERA OFF'); log('Camera', 'off') }
-        async function start() { const entered = $('token').value.trim(); if (entered) { token = entered; try { sessionStorage.setItem("bodiTestToken", token) } catch { } } authState(); if (!token) { msg('กรุณาใส่รหัสทดสอบก่อนเปิดกล้อง'); return } stop(); $('token').value = ''; blocked = false; const id = session; try { const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 960 }, height: { ideal: 720 } }, audio: false }); if (id !== session) { s.getTracks().forEach(t => t.stop()); return } stream = s; $('video').srcObject = s; await $('video').play(); if (id !== session) return; active = true; force = true; lastSig = null; barcode = ''; product = null; $('product').replaceChildren(); $('results').replaceChildren(); status('AI LIVE'); log('Camera', 'connected'); msg('เล็งอาหาร ระบบจะวิเคราะห์อัตโนมัติ'); loop(id) } catch (e) { msg(e.message); log('Camera', e.message) } }
-        async function analyze(id, sig) { if (busy || !token || blocked || calls >= LIMIT) return; const f = capture(640); if (!f) return; const ref = pixels(), image = f.toDataURL('image/jpeg', .75).split(',')[1]; busy = true; calls++; lastSig = sig; force = false; status('GEMINI ANALYZING'); log('Gemini', 'requesting'); msg('กำลังระบุอาหาร…'); try { const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 30000); let r; try { r = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ image }), signal: controller.signal }) } finally { clearTimeout(timer) } const d = await r.json(); if (id !== session) return; if (!r.ok || !d.success) { const e = Error((d.error || 'API error') + ' (' + r.status + ')'); e.code = r.status; throw e } failures = 0; nextRequest = Date.now() + 2500; const current = pixels(); const items = Array.isArray(d.result.items) ? d.result.items : []; const found = []; for (const item of items) { const b = item.box_2d; if (!Array.isArray(b) || b.length !== 4 || !b.every(Number.isFinite)) continue; const [y, x, Y, X] = b.map(n => Math.max(0, Math.min(1000, n)) / 1000); const rect = [x * 160, y * 120, (X - x) * 160, (Y - y) * 120]; if (rect[2] < 5 || rect[3] < 5) continue; const t = { item, b: rect, ref: patch(ref, rect), misses: 0 }; if (follow(t, current, true)) found.push(t) } tracks = found; ai = found.map(t => t.item); render(); draw(); log('Gemini', d.processing_ms + ' ms'); $('authstate').textContent = 'AI Connected'; msg(ai.length ? 'พบ ' + ai.length + ' รายการ · กำลังติดตาม' : 'ยังไม่พบอาหารที่ยืนยันตำแหน่งได้'); if (!ai.length) nextRequest = Date.now() + 5000; } catch (e) { if (id === session) { failures++; log('Gemini', e.message); if (e.code === 401 || e.code === 429) { blocked = true; if (e.code === 401) { token = ''; try { sessionStorage.removeItem('bodiTestToken') } catch { } authState() } msg(e.code === 401 ? 'รหัสทดสอบไม่ถูกต้อง' : 'ถึงขีดจำกัด API กรุณาหยุดทดสอบก่อน') } else if (e.code === 503 || e.code === 502 || e.code === 500 || e.name === 'AbortError' || e instanceof TypeError) { nextRequest = Date.now() + Math.min(30000, 5000 * 2 ** (failures - 1)); force = failures < 3; blocked = failures >= 3; msg(blocked ? 'AI ไม่พร้อมหลายครั้ง กดวิเคราะห์ใหม่เพื่อลองอีกครั้ง' : 'AI ไม่พร้อมชั่วคราว จะลองใหม่หลังพัก') } else { blocked = true; msg('AI: ' + e.message) } } } finally { busy = false; if (id === session) status(tracks.length ? 'LIVE TRACKING' : 'AI LIVE'); log('Requests', calls + '/' + LIMIT) } }
-        function valid(v) { return typeof v === 'number' && Number.isFinite(v) && v >= 0 }
-        function render() { const root = $('results'); root.replaceChildren(); for (const a of ai) { const c = document.createElement('div'); c.className = 'card'; const h = document.createElement('h3'); h.textContent = a.name_th || a.name_en || 'ไม่ทราบชื่อ'; c.append(h); const basis = document.createElement('small'); basis.textContent = 'ปริมาณที่ AI ประเมินจากภาพ: ' + (valid(a.estimated_grams) ? Math.round(a.estimated_grams) + ' g' : 'ไม่ทราบ') + ' · ไม่ใช่ค่าจากฉลาก'; c.append(basis); const p = document.createElement('h2'); c.append(p); const m = document.createElement('div'); m.className = 'metrics'; c.append(m); const controls = document.createElement('div'); controls.className = 'controls'; let portion = 1; const buttons = []; function update() { p.textContent = valid(a.estimated_kcal) ? '~' + Math.round(a.estimated_kcal * portion) + ' kcal' : 'ยังไม่ทราบพลังงาน'; m.replaceChildren(); for (const [k, v] of [['Protein', a.protein_g], ['Carbs', a.carbs_g], ['Fat', a.fat_g], ['Weight', a.estimated_grams]]) { const el = document.createElement('div'); el.textContent = k + ' ' + (valid(v) ? (v * portion).toFixed(1) + ' g' : '—'); m.append(el) } buttons.forEach(([b, f]) => b.classList.toggle('primary', f === portion)) } for (const [label, f] of [['¼', .25], ['½', .5], ['ทั้งหมด', 1]]) { const b = document.createElement('button'); b.textContent = label; b.onclick = () => { portion = f; update() }; buttons.push([b, f]); controls.append(b) } c.append(controls); update(); const note = document.createElement('small'); note.textContent = 'ค่าประมาณจาก AI อาจคลาดเคลื่อน · ' + (a.notes || ''); c.append(note); if (valid(a.estimated_kcal)) { const b = document.createElement('button'); b.textContent = 'ยืนยันปริมาณและบันทึก'; b.onclick = () => { save(h.textContent, a.estimated_kcal * portion); b.disabled = true; b.textContent = 'บันทึกแล้ว' }; c.append(document.createElement('br'), b) } root.append(c) } }
-        function save(name, kcal) { try { const l = JSON.parse(localStorage.getItem('bodiLogs') || '[]'); l.push({ name, kcal: Math.round(kcal), date: new Date().toISOString() }); localStorage.setItem('bodiLogs', JSON.stringify(l)) } catch (e) { msg('บันทึกไม่ได้') } }
-        async function loop(id) { let lastBarcode = 0, prev = null, stable = 0; while (active && id === session) { try { if ($('video').videoWidth) { const sig = signature(), p = pixels(); stable = diff(prev, sig) < 12 ? stable + 1 : 0; prev = sig; const before = tracks.length; for (const t of tracks) follow(t, p); tracks = tracks.filter(t => t.misses < 5); if (before !== tracks.length) { ai = tracks.map(t => t.item); render(); if (!tracks.length) { force = true; msg('วัตถุออกจากกรอบ กำลังค้นหาใหม่') } } draw(); log('Tracked objects', tracks.length); if (!busy && !blocked && calls < LIMIT && Date.now() >= nextRequest && stable >= 1 && (force || (!tracks.length && (!lastSig || diff(lastSig, sig) > 10)))) analyze(id, sig); if (calls >= LIMIT && !busy) log('Gemini quota', 'session limit reached') } } catch (e) { log('Loop', e.message) } await new Promise(r => setTimeout(r, 180)) } }
-        authState(); $('forget').onclick = () => { stop(); token = ''; $('token').value = ''; try { sessionStorage.removeItem('bodiTestToken') } catch { } authState(); msg('ล้างรหัสแล้ว') }; $('start').onclick = start; $('stop').onclick = stop; $('again').onclick = () => { if (calls >= LIMIT) { msg('ครบ 8 คำขอแล้ว'); return } if (blocked && failures >= 3) { blocked = false; failures = 0 } force = true; msg('จะวิเคราะห์ใหม่เมื่อ AI พร้อม') }; window.addEventListener('pagehide', stop); document.addEventListener('visibilitychange', () => { if (document.hidden) stop() }); document.querySelectorAll('nav button').forEach(b => b.onclick = () => { document.querySelectorAll('nav button').forEach(x => x.classList.toggle('active', x === b)); const t = b.dataset.tab; $('scan').hidden = t !== 'Scan'; $('other').hidden = t === 'Scan'; if (t === 'Scan') return; stop(); const root = $('other'); root.replaceChildren(); const h = document.createElement('h1'); h.textContent = t; root.append(h); if (t === 'Today' || t === 'Journal') { let l = []; try { l = JSON.parse(localStorage.getItem('bodiLogs') || '[]') } catch { } if (t === 'Today') l = l.filter(x => new Date(x.date).toDateString() === new Date().toDateString()); const p = document.createElement('p'); p.textContent = 'รวม ' + l.reduce((s, x) => s + Number(x.kcal || 0), 0) + ' kcal'; root.append(p); for (const x of l.slice().reverse()) { const p = document.createElement('div'); p.className = 'card'; p.textContent = x.name + ' · ' + x.kcal + ' kcal'; root.append(p) } } else root.append('อยู่ระหว่างพัฒนา') }); log('Camera', 'off');
-    </script>
+  <main><b class="brand">bodiV<span class="blue">AI</span></b>
+    <p><small>LIVE EATING · ALPHA 0.8</small></p>
+    <section id="scan">
+      <h1>Scan your food.</h1>
+      <div class="card" id="setup"><label>รหัสทดสอบส่วนตัว (ไม่ใช่ Gemini API Key)<input id="token" type="password"
+            autocomplete="off" placeholder="BODIVAI_TEST_TOKEN"></label><small>เก็บรหัสในแท็บนี้เท่านั้น
+          ภาพจากกล้องจะส่งไป Gemini เมื่อเปิด AI</small>
+        <p id="authstate"></p><button id="forget" type="button">ล้างรหัสทดสอบ</button>
+      </div>
+      <div class="camera"><video id="video" autoplay muted playsinline></video><canvas id="overlay"
+          class="overlay"></canvas>
+        <div id="status">CAMERA OFF</div>
+      </div>
+      <div class="controls"><button id="start" class="primary">เปิดกล้อง</button><button
+          id="again">วิเคราะห์ใหม่</button><button id="stop">หยุด</button></div>
+      <p id="message">เปิดกล้องแล้วเล็งอาหาร</p><button id="eatStart" class="primary" hidden>Start Eating ·
+        เริ่มรับประทาน</button>
+      <div id="results"></div>
+      <div id="product"></div>
+      <details class="card">
+        <summary>Developer Monitor</summary>
+        <pre id="debug"></pre>
+      </details>
+    </section>
+    <section id="coach" hidden>
+      <h1>Live Eating Coach</h1>
+      <p id="mealInfo"></p>
+      <div class="camera"><video id="faceVideo" autoplay muted playsinline style="transform:scaleX(-1)"></video><canvas
+          id="faceCanvas" class="overlay" style="transform:scaleX(-1)"></canvas></div>
+      <p id="faceStatus" role="status">กำลังเตรียมระบบ</p>
+      <div class="card">
+        <div class="metrics">
+          <div>Face<br><b id="faceCount">—</b></div>
+          <div>การอ้าปาก<br><b id="mouth">—</b></div>
+          <div>เวลา<br><b id="elapsed">0:00</b></div>
+        </div>
+        <p>ยังไม่สามารถนับการเคี้ยวหรือคำอาหารได้อย่างน่าเชื่อถือ</p>
+        <h2 id="intake">— kcal</h2><label>สัดส่วนที่กินไป (ระบุเอง)<input id="fraction" type="range" min="0" max="100"
+            value="0"></label>
+        <p id="fractionText">0%</p>
+        <div id="eatingMacros" class="metrics"></div><small>ค่าประมาณตามสัดส่วนอาหารที่เลือก ไม่ใช่ผลจากใบหน้า</small>
+      </div>
+      <div class="controls"><button id="finishEat" class="primary">จบมื้อและบันทึก</button><button
+          id="cancelEat">กลับโดยไม่บันทึก</button></div><small>ภาพใบหน้าประมวลผลบนเครื่อง ไม่ส่ง Gemini
+        และไม่บันทึกวิดีโอ</small>
+    </section>
+    <section id="other" hidden></section>
+  </main>
+  <nav><button data-tab="Today">⌂ Today</button><button data-tab="Plan">▦ Plan</button><button data-tab="Scan"
+      class="active">◎ Scan</button><button data-tab="Journal">▤ Journal</button><button data-tab="Body">♡ Body</button>
+  </nav>
+  <script>
+    const $ = id => document.getElementById(id), endpoint = 'https://bodivai-vision.nuchiiz-pk.workers.dev/analyze';
+    let stream, model, reader, session = 0, active = false, token = '', calls = 0, busy = false, local = [], ai = [], lastSig = null, lastRequest = 0, force = true, barcode = '', product = null, debug = {}, aiSig = null, sceneChanged = false;
+    try { token = sessionStorage.getItem("bodiTestToken") || "" } catch { }
+    function authState() { $("authstate").textContent = token ? "มีรหัสสำหรับแท็บนี้แล้ว" : "ยังไม่ได้ใส่รหัส"; }
+    let tracks = [], nextRequest = 0, failures = 0, blocked = false, barcodeBusy = false;
+    const LIMIT = 8, frame = document.createElement('canvas'), tiny = document.createElement('canvas'); tiny.width = 24; tiny.height = 18;
+    function log(k, v) { debug[k] = v; $('debug').textContent = Object.entries(debug).map(([a, b]) => a + ': ' + b).join('\n') + '\nGemini requests: ' + calls + '/' + LIMIT }
+    function msg(s) { $('message').textContent = s } function status(s) { $('status').textContent = s }
+    function capture(max = 768) { const v = $('video'); if (!v.videoWidth) return null; const r = Math.min(1, max / Math.max(v.videoWidth, v.videoHeight)); frame.width = Math.round(v.videoWidth * r); frame.height = Math.round(v.videoHeight * r); frame.getContext('2d').drawImage(v, 0, 0, frame.width, frame.height); return frame }
+    function signature() { tiny.getContext('2d').drawImage($('video'), 0, 0, 24, 18); return tiny.getContext('2d').getImageData(0, 0, 24, 18).data }
+    function diff(a, b) { if (!a || !b) return 255; let s = 0; for (let i = 0; i < a.length; i += 4)s += (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2])) / 3; return s / (a.length / 4) }
+    // Lightweight appearance tracking, independent of cloud inference.
+    const tracker = document.createElement('canvas'); tracker.width = 160; tracker.height = 120;
+    const tc = tracker.getContext('2d', { willReadFrequently: true });
+    function pixels() { tc.drawImage($('video'), 0, 0, 160, 120); return tc.getImageData(0, 0, 160, 120).data }
+    function patch(p, b) { const out = []; for (let j = 0; j < 8; j++)for (let i = 0; i < 8; i++) { const x = Math.max(0, Math.min(159, Math.round(b[0] + (i + .5) * b[2] / 8))), y = Math.max(0, Math.min(119, Math.round(b[1] + (j + .5) * b[3] / 8))), k = (y * 160 + x) * 4; out.push(p[k], p[k + 1], p[k + 2]) } return out }
+    function distance(a, b) { let d = 0; for (let i = 0; i < a.length; i++)d += Math.abs(a[i] - b[i]); return d / a.length }
+    function follow(t, p, wide = false) { let best = null, score = Infinity; const [x, y, w, h] = t.b; const r = wide ? 36 : 12, step = wide ? 4 : 3; for (const scale of [.85, 1, 1.15]) { const W = w * scale, H = h * scale; for (let dy = -r; dy <= r; dy += step)for (let dx = -r; dx <= r; dx += step) { const X = x + dx + (w - W) / 2, Y = y + dy + (h - H) / 2; if (X < 0 || Y < 0 || X + W > 160 || Y + H > 120) continue; const b = [X, Y, W, H], d = distance(t.ref, patch(p, b)); if (d < score) { score = d; best = b } } } if (best && score < 30) { t.b = best; t.misses = 0; return true } t.misses++; return false }
+    function draw() { const v = $('video'), c = $('overlay'); if (!v.videoWidth) return; if (c.width !== v.videoWidth || c.height !== v.videoHeight) { c.width = v.videoWidth; c.height = v.videoHeight } const ctx = c.getContext('2d'), w = c.width, h = c.height; ctx.clearRect(0, 0, w, h); ctx.lineWidth = Math.max(3, w / 250); ctx.font = `${Math.max(20, w / 30)}px sans-serif`; for (const t of tracks) { if (t.misses) continue; const [x, y, bw, bh] = t.b.map((n, i) => n * (i % 2 ? h / 120 : w / 160)); const text = (t.item.name_th || t.item.name_en || 'อาหาร') + (valid(t.item.estimated_kcal) ? ' ~' + Math.round(t.item.estimated_kcal) + ' kcal' : ''); ctx.strokeStyle = '#65d9ff'; ctx.strokeRect(x, y, bw, bh); const th = Math.max(30, w / 25), tw = Math.min(w, ctx.measureText(text).width + 16), xx = Math.max(0, Math.min(x, w - tw)), yy = Math.max(0, y - th); ctx.fillStyle = '#10232dee'; ctx.fillRect(xx, yy, tw, th); ctx.fillStyle = '#65d9ff'; ctx.fillText(text, xx + 8, yy + th * .75, tw - 16) } }
+    function stop() { $('eatStart').hidden = true; active = false; session++; if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; $('video').srcObject = null; tracks = []; ai = []; $('overlay').getContext('2d').clearRect(0, 0, $('overlay').width, $('overlay').height); status('CAMERA OFF'); log('Camera', 'off') }
+    async function start() { const entered = $('token').value.trim(); if (entered) { token = entered; try { sessionStorage.setItem("bodiTestToken", token) } catch { } } authState(); if (!token) { msg('กรุณาใส่รหัสทดสอบก่อนเปิดกล้อง'); return } stop(); $('token').value = ''; blocked = false; const id = session; try { const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 960 }, height: { ideal: 720 } }, audio: false }); if (id !== session) { s.getTracks().forEach(t => t.stop()); return } stream = s; $('video').srcObject = s; await $('video').play(); if (id !== session) return; active = true; force = true; lastSig = null; barcode = ''; product = null; $('product').replaceChildren(); $('results').replaceChildren(); status('AI LIVE'); log('Camera', 'connected'); msg('เล็งอาหาร ระบบจะวิเคราะห์อัตโนมัติ'); loop(id) } catch (e) { msg(e.message); log('Camera', e.message) } }
+    async function analyze(id, sig) { if (busy || !token || blocked || calls >= LIMIT) return; const f = capture(640); if (!f) return; const ref = pixels(), image = f.toDataURL('image/jpeg', .75).split(',')[1]; busy = true; calls++; lastSig = sig; force = false; status('GEMINI ANALYZING'); log('Gemini', 'requesting'); msg('กำลังระบุอาหาร…'); try { const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 30000); let r; try { r = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ image }), signal: controller.signal }) } finally { clearTimeout(timer) } const d = await r.json(); if (id !== session) return; if (!r.ok || !d.success) { const e = Error((d.error || 'API error') + ' (' + r.status + ')'); e.code = r.status; throw e } failures = 0; nextRequest = Date.now() + 2500; const current = pixels(); const items = Array.isArray(d.result.items) ? d.result.items : []; const found = []; for (const item of items) { const b = item.box_2d; if (!Array.isArray(b) || b.length !== 4 || !b.every(Number.isFinite)) continue; const [y, x, Y, X] = b.map(n => Math.max(0, Math.min(1000, n)) / 1000); const rect = [x * 160, y * 120, (X - x) * 160, (Y - y) * 120]; if (rect[2] < 5 || rect[3] < 5) continue; const t = { item, b: rect, ref: patch(ref, rect), misses: 0 }; if (follow(t, current, true)) found.push(t) } tracks = found; ai = found.map(t => t.item); render(); draw(); log('Gemini', d.processing_ms + ' ms'); $('authstate').textContent = 'AI Connected'; msg(ai.length ? 'พบ ' + ai.length + ' รายการ · กำลังติดตาม' : 'ยังไม่พบอาหารที่ยืนยันตำแหน่งได้'); if (!ai.length) nextRequest = Date.now() + 5000; } catch (e) { if (id === session) { failures++; log('Gemini', e.message); if (e.code === 401 || e.code === 429) { blocked = true; if (e.code === 401) { token = ''; try { sessionStorage.removeItem('bodiTestToken') } catch { } authState() } msg(e.code === 401 ? 'รหัสทดสอบไม่ถูกต้อง' : 'ถึงขีดจำกัด API กรุณาหยุดทดสอบก่อน') } else if (e.code === 503 || e.code === 502 || e.code === 500 || e.name === 'AbortError' || e instanceof TypeError) { nextRequest = Date.now() + Math.min(30000, 5000 * 2 ** (failures - 1)); force = failures < 3; blocked = failures >= 3; msg(blocked ? 'AI ไม่พร้อมหลายครั้ง กดวิเคราะห์ใหม่เพื่อลองอีกครั้ง' : 'AI ไม่พร้อมชั่วคราว จะลองใหม่หลังพัก') } else { blocked = true; msg('AI: ' + e.message) } } } finally { busy = false; if (id === session) status(tracks.length ? 'LIVE TRACKING' : 'AI LIVE'); log('Requests', calls + '/' + LIMIT) } }
+    function valid(v) { return typeof v === 'number' && Number.isFinite(v) && v >= 0 }
+    function render() { $('eatStart').hidden = !ai.some(a => valid(a.estimated_kcal)); const root = $('results'); root.replaceChildren(); for (const a of ai) { const c = document.createElement('div'); c.className = 'card'; const h = document.createElement('h3'); h.textContent = a.name_th || a.name_en || 'ไม่ทราบชื่อ'; c.append(h); const basis = document.createElement('small'); basis.textContent = 'ปริมาณที่ AI ประเมินจากภาพ: ' + (valid(a.estimated_grams) ? Math.round(a.estimated_grams) + ' g' : 'ไม่ทราบ') + ' · ไม่ใช่ค่าจากฉลาก'; c.append(basis); const p = document.createElement('h2'); c.append(p); const m = document.createElement('div'); m.className = 'metrics'; c.append(m); const controls = document.createElement('div'); controls.className = 'controls'; let portion = 1; const buttons = []; function update() { p.textContent = valid(a.estimated_kcal) ? '~' + Math.round(a.estimated_kcal * portion) + ' kcal' : 'ยังไม่ทราบพลังงาน'; m.replaceChildren(); for (const [k, v] of [['Protein', a.protein_g], ['Carbs', a.carbs_g], ['Fat', a.fat_g], ['Weight', a.estimated_grams]]) { const el = document.createElement('div'); el.textContent = k + ' ' + (valid(v) ? (v * portion).toFixed(1) + ' g' : '—'); m.append(el) } buttons.forEach(([b, f]) => b.classList.toggle('primary', f === portion)) } for (const [label, f] of [['¼', .25], ['½', .5], ['ทั้งหมด', 1]]) { const b = document.createElement('button'); b.textContent = label; b.onclick = () => { portion = f; update() }; buttons.push([b, f]); controls.append(b) } c.append(controls); update(); const note = document.createElement('small'); note.textContent = 'ค่าประมาณจาก AI อาจคลาดเคลื่อน · ' + (a.notes || ''); c.append(note); if (valid(a.estimated_kcal)) { const b = document.createElement('button'); b.textContent = 'ยืนยันปริมาณและบันทึก'; b.onclick = () => { save(h.textContent, a.estimated_kcal * portion); b.disabled = true; b.textContent = 'บันทึกแล้ว' }; c.append(document.createElement('br'), b) } root.append(c) } }
+    function save(name, kcal) { try { const l = JSON.parse(localStorage.getItem('bodiLogs') || '[]'); l.push({ name, kcal: Math.round(kcal), date: new Date().toISOString() }); localStorage.setItem('bodiLogs', JSON.stringify(l)) } catch (e) { msg('บันทึกไม่ได้') } }
+    async function loop(id) { let lastBarcode = 0, prev = null, stable = 0; while (active && id === session) { try { if ($('video').videoWidth) { const sig = signature(), p = pixels(); stable = diff(prev, sig) < 12 ? stable + 1 : 0; prev = sig; const before = tracks.length; for (const t of tracks) follow(t, p); tracks = tracks.filter(t => t.misses < 5); if (before !== tracks.length) { ai = tracks.map(t => t.item); render(); if (!tracks.length) { force = true; msg('วัตถุออกจากกรอบ กำลังค้นหาใหม่') } } draw(); log('Tracked objects', tracks.length); if (!busy && !blocked && calls < LIMIT && Date.now() >= nextRequest && stable >= 1 && (force || (!tracks.length && (!lastSig || diff(lastSig, sig) > 10)))) analyze(id, sig); if (calls >= LIMIT && !busy) log('Gemini quota', 'session limit reached') } } catch (e) { log('Loop', e.message) } await new Promise(r => setTimeout(r, 180)) } }
+    authState(); $('forget').onclick = () => { stop(); token = ''; $('token').value = ''; try { sessionStorage.removeItem('bodiTestToken') } catch { } authState(); msg('ล้างรหัสแล้ว') }; $('start').onclick = start; $('stop').onclick = stop; $('again').onclick = () => { if (calls >= LIMIT) { msg('ครบ 8 คำขอแล้ว'); return } if (blocked && failures >= 3) { blocked = false; failures = 0 } force = true; msg('จะวิเคราะห์ใหม่เมื่อ AI พร้อม') }; window.addEventListener('pagehide', stop); document.addEventListener('visibilitychange', () => { if (document.hidden) stop() }); document.querySelectorAll('nav button').forEach(b => b.onclick = () => { closeCoach(); document.querySelectorAll('nav button').forEach(x => x.classList.toggle('active', x === b)); const t = b.dataset.tab; $('scan').hidden = t !== 'Scan'; $('other').hidden = t === 'Scan'; if (t === 'Scan') return; stop(); const root = $('other'); root.replaceChildren(); const h = document.createElement('h1'); h.textContent = t; root.append(h); if (t === 'Today' || t === 'Journal') { let l = []; try { l = JSON.parse(localStorage.getItem('bodiLogs') || '[]') } catch { } if (t === 'Today') l = l.filter(x => new Date(x.date).toDateString() === new Date().toDateString()); const p = document.createElement('p'); p.textContent = 'รวม ' + l.reduce((s, x) => s + Number(x.kcal || 0), 0) + ' kcal'; root.append(p); for (const x of l.slice().reverse()) { const p = document.createElement('div'); p.className = 'card'; p.textContent = x.name + ' · ' + x.kcal + ' kcal'; root.append(p) } } else root.append('อยู่ระหว่างพัฒนา') }); log('Camera', 'off');
+
+    let faceStream = null, faceModel = null, coachRun = 0, raf = 0, meal = null, coachStarted = 0;
+    const mpBase = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21';
+    function closeCoach() {
+      coachRun++; cancelAnimationFrame(raf);
+      if (faceStream) faceStream.getTracks().forEach(t => t.stop());
+      faceStream = null; $('faceVideo').srcObject = null;
+      $('coach').hidden = true;
+    }
+    function updateIntake() {
+      if (!meal) return;
+      const f = Number($('fraction').value) / 100;
+      $('fractionText').textContent = Math.round(f * 100) + '%';
+      $('intake').textContent = '~' + Math.round(meal.kcal * f) + ' kcal';
+      $('eatingMacros').replaceChildren();
+      for (const [label, k] of [['Protein', 'protein_g'], ['Carbs', 'carbs_g'], ['Fat', 'fat_g']]) {
+        const el = document.createElement('div');
+        el.textContent = label + ' ' + (meal[k] === null ? '—' : (meal[k] * f).toFixed(1) + ' g');
+        $('eatingMacros').append(el);
+      }
+    }
+    async function beginCoach() {
+      const items = ai.filter(a => valid(a.estimated_kcal));
+      if (!items.length) return;
+      meal = { name: items.map(a => a.name_th || a.name_en || 'อาหาร').join(' + '), kcal: items.reduce((n, a) => n + a.estimated_kcal, 0) };
+      for (const k of ['protein_g', 'carbs_g', 'fat_g']) meal[k] = items.every(a => valid(a[k])) ? items.reduce((n, a) => n + a[k], 0) : null;
+      stop(); closeCoach(); const id = coachRun;
+      $('scan').hidden = true; $('other').hidden = true; $('coach').hidden = false;
+      $('mealInfo').textContent = meal.name + ' · ก่อนกิน ~' + Math.round(meal.kcal) + ' kcal (ปริมาณทั้งหมดที่สแกน)';
+      $('fraction').value = 0; updateIntake(); $('faceCount').textContent = '—'; $('mouth').textContent = '—'; $('elapsed').textContent = '0:00';
+      $('faceStatus').textContent = 'กำลังเปิดกล้องหน้าและโหลดโมเดลครั้งแรก…';
+      try {
+        const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'user' }, width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+        if (id !== coachRun) { st.getTracks().forEach(t => t.stop()); return }
+        faceStream = st; const v = $('faceVideo'); v.srcObject = st; await v.play();
+        if (id !== coachRun) return;
+        if (!faceModel) {
+          const { FaceLandmarker, FilesetResolver } = await import(mpBase + '/vision_bundle.mjs');
+          const vision = await FilesetResolver.forVisionTasks(mpBase + '/wasm');
+          faceModel = await FaceLandmarker.createFromOptions(vision, { baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task', delegate: 'CPU' }, runningMode: 'VIDEO', numFaces: 1 });
+        }
+        if (id !== coachRun) return;
+        coachStarted = performance.now(); let last = -1, lastRun = 0;
+        function tick(now) {
+          if (id !== coachRun) return;
+          try {
+            if (v.readyState >= 2 && v.currentTime !== last && now - lastRun >= 65) {
+              last = v.currentTime; lastRun = now;
+              const c = $('faceCanvas'); if (c.width !== v.videoWidth || c.height !== v.videoHeight) { c.width = v.videoWidth; c.height = v.videoHeight }
+              const ctx = c.getContext('2d'); ctx.clearRect(0, 0, c.width, c.height);
+              const result = faceModel.detectForVideo(v, now), pts = result.faceLandmarks?.[0];
+              $('faceCount').textContent = pts ? String(pts.length) + ' จุด' : 'ไม่พบ';
+              $('faceStatus').textContent = pts ? 'FACE TRACKING ACTIVE' : 'กำลังค้นหาใบหน้า';
+              if (pts) {
+                ctx.fillStyle = '#65d9ff';
+                for (const p of pts) { ctx.beginPath(); ctx.arc(p.x * c.width, p.y * c.height, 1.3, 0, Math.PI * 2); ctx.fill() }
+                const dist = (a, b) => Math.hypot((pts[a].x - pts[b].x) * c.width, (pts[a].y - pts[b].y) * c.height);
+                const ratio = dist(13, 14) / Math.max(1, dist(61, 291));
+                $('mouth').textContent = ratio > .12 ? 'อ้า' : 'ปิด / เล็กน้อย';
+              } else $('mouth').textContent = '—';
+            }
+            const sec = Math.floor((now - coachStarted) / 1000); $('elapsed').textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+            raf = requestAnimationFrame(tick);
+          } catch (e) { $('faceStatus').textContent = 'Tracking error: ' + e.message; if (faceStream) faceStream.getTracks().forEach(t => t.stop()) }
+        }
+        raf = requestAnimationFrame(tick);
+      } catch (e) { if (id === coachRun) { $('faceStatus').textContent = 'เปิดระบบไม่ได้: ' + e.message; if (faceStream) faceStream.getTracks().forEach(t => t.stop()) } }
+    }
+    $('eatStart').onclick = beginCoach;
+    $('fraction').oninput = updateIntake;
+    function returnScan() { closeCoach(); $('scan').hidden = false; $('other').hidden = true; $('results').replaceChildren(); msg('เปิดกล้องเพื่อสแกนอาหารอีกครั้ง') }
+    $('cancelEat').onclick = returnScan;
+    $('finishEat').onclick = () => { if (!meal) return; const f = Number($('fraction').value) / 100; if (!confirm('บันทึกค่าประมาณ ' + Math.round(meal.kcal * f) + ' kcal จากสัดส่วนที่คุณระบุ?')) return; save(meal.name, meal.kcal * f); returnScan() };
+    window.addEventListener('pagehide', closeCoach);
+    document.addEventListener('visibilitychange', () => { if (document.hidden && !$('coach').hidden) returnScan() });
+  </script>
 </body>
 
 </html>
