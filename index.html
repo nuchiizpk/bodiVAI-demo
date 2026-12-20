@@ -3,9 +3,9 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#191b20">
-<title>bodiVAI Alpha 0.3</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#20242b">
+<title>bodiVAI Alpha 0.4</title>
 <style>
 *{box-sizing:border-box}
 :root{
@@ -24,7 +24,7 @@ background:linear-gradient(145deg,#626772,#343941 30%,#191d23 65%,#101216) fixed
 body.light{
 --text:#172b3a;
 --muted:#607789;
---card:rgba(255,255,255,.85);
+--card:#ffffffc9;
 --blue:#007ca8;
 background:linear-gradient(145deg,#fff,#e5edf3) fixed;
 }
@@ -44,18 +44,21 @@ background:linear-gradient(#d5f6ff,#00b7e9);
 -webkit-background-clip:text;
 -webkit-text-fill-color:transparent;
 }
-main{padding:0 16px calc(120px + env(safe-area-inset-bottom))}
+main{
+padding:0 16px calc(120px + env(safe-area-inset-bottom));
+}
 h1{font-size:26px;margin:8px 0}
+h2{font-size:20px}
 p,small{color:var(--muted);line-height:1.5}
 .card{
 background:var(--card);
-border:1px solid rgba(150,160,170,.18);
+border:1px solid #aab0b32b;
 border-radius:20px;
 padding:18px;
 margin:14px 0;
 }
+button,input,select{font:inherit}
 button{
-font:inherit;
 cursor:pointer;
 border:0;
 border-radius:16px;
@@ -72,14 +75,14 @@ margin:8px 0;
 .secondary{
 background:var(--card);
 color:var(--text);
-border:1px solid rgba(150,160,170,.3);
+border:1px solid #aab0b34d;
 }
 .camera{
 position:relative;
 overflow:hidden;
 border-radius:24px;
 background:#080b10;
-height:clamp(230px,43dvh,480px);
+height:clamp(220px,39dvh,460px);
 margin:12px 0;
 }
 video,#photo,#overlay{
@@ -107,7 +110,7 @@ left:12px;
 right:12px;
 text-align:center;
 background:#101216dd;
-color:#fff;
+color:white;
 border-radius:12px;
 padding:10px;
 font-size:12px;
@@ -127,8 +130,8 @@ font-size:22px;
 padding:0;
 }
 .shutter{
-width:66px;
-height:66px;
+width:64px;
+height:64px;
 border-radius:50%;
 background:linear-gradient(#c5f3ff,#00b7e9);
 border:5px solid #29343d;
@@ -136,12 +139,47 @@ outline:2px solid #65d9ff;
 color:#102b38;
 font-size:25px;
 }
-.result{
+.row{
 display:flex;
 justify-content:space-between;
-padding:10px 0;
-border-bottom:1px solid #8883;
+align-items:center;
+gap:10px;
 }
+.macros{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:8px;
+margin-top:16px;
+}
+.macro{
+background:var(--card);
+padding:12px 6px;
+border-radius:14px;
+text-align:center;
+}
+.macro strong{display:block;margin-top:5px}
+.energy{
+font-size:36px;
+font-weight:700;
+color:var(--blue);
+margin:10px 0;
+}
+.food{
+border-bottom:1px solid #8884;
+padding:14px 0;
+}
+.food:last-child{border-bottom:0}
+input,select{
+width:100%;
+padding:12px;
+border:1px solid #8886;
+border-radius:12px;
+background:var(--card);
+color:var(--text);
+margin:8px 0;
+}
+select option{color:#172b3a;background:white}
+.amount{width:95px}
 nav{
 position:fixed;
 z-index:10;
@@ -151,7 +189,7 @@ right:0;
 display:flex;
 justify-content:space-around;
 padding:8px 4px calc(10px + env(safe-area-inset-bottom));
-background:rgba(18,20,24,.96);
+background:#121418f5;
 backdrop-filter:blur(20px);
 }
 nav button{
@@ -180,19 +218,26 @@ margin:auto auto 4px;
 </style>
 </head>
 <body>
+
 <header>
 <div class="logo">bodiV<span>AI</span></div>
 <button class="secondary" id="theme" onclick="toggleTheme()">☀</button>
 </header>
 
 <main>
+
 <section id="today">
 <small>PERSONAL HEALTH INTELLIGENCE</small>
-<h1>Good morning.</h1>
+<h1>Your daily balance.</h1>
 <div class="card">
-<small>Daily nutrition</small>
-<h1>— kcal</h1>
-<p>เริ่มต้นบันทึกอาหารของคุณ</p>
+<small>Today's recorded energy</small>
+<div class="energy" id="todayKcal">0 kcal</div>
+<div class="macros">
+<div class="macro"><small>Protein</small><strong id="todayP">0 g</strong></div>
+<div class="macro"><small>Carbs</small><strong id="todayC">0 g</strong></div>
+<div class="macro"><small>Fat</small><strong id="todayF">0 g</strong></div>
+</div>
+<p id="todayCount">ยังไม่มีอาหารที่บันทึกวันนี้</p>
 </div>
 <button class="primary" onclick="show('scan')">⌗ Scan your food</button>
 <div class="card">
@@ -200,7 +245,7 @@ margin:auto auto 4px;
 <p>Muscle mass — kg</p>
 <p>Fat mass — kg</p>
 </div>
-<small>Mobile Alpha 0.3</small>
+<small>Mobile Alpha 0.4</small>
 </section>
 
 <section id="plan" hidden>
@@ -210,48 +255,84 @@ margin:auto auto 4px;
 </section>
 
 <section id="scan" hidden>
-<small>AI LIVE DETECTION</small>
+<small>AI FOOD INTELLIGENCE</small>
 <h1>Scan your food.</h1>
 
-<div class="camera" id="camera">
-<video id="video" autoplay playsinline muted></video>
-<img id="photo" alt="Captured image" hidden>
+<div class="camera">
+<video id="video" autoplay playsinline muted hidden></video>
+<img id="photo" alt="Captured food" hidden>
 <canvas id="overlay"></canvas>
 <div class="camera-label" id="badge">CAMERA READY</div>
-<div class="camera-hint" id="hint">เปิดกล้องเพื่อเริ่มสแกน</div>
+<div class="camera-hint" id="hint">เปิดกล้องเพื่อเริ่มสแกนอาหาร</div>
 </div>
 
 <button class="primary" id="start" onclick="startCamera()">เปิดกล้อง / Start camera</button>
 
 <div class="controls">
-<button class="secondary round" aria-label="Switch camera" onclick="switchCamera()">↻</button>
-<button class="shutter" aria-label="Capture" onclick="capture()">◉</button>
+<button class="secondary round" aria-label="Flip camera" onclick="switchCamera()">↻</button>
+<button class="shutter" aria-label="Capture food" onclick="capture()">◉</button>
 <button class="secondary round" aria-label="Stop camera" onclick="stopCamera()">■</button>
 </div>
 
-<p id="status" role="status">AI model will load when you open the camera.</p>
+<p id="status" role="status">พร้อมเริ่มสแกน</p>
 
 <div class="card">
-<small>LIVE DETECTION RESULTS</small>
-<div id="results">ยังไม่พบวัตถุ</div>
+<small>LIVE FOOD DETECTION</small>
+<div id="liveResults">ยังไม่พบอาหารที่รองรับ</div>
 </div>
 
-<small>Experimental object detection. Food type, portion and calories are not yet calculated.</small>
+<div class="card" id="review">
+<small>REVIEW YOUR MEAL</small>
+<h2>อาหารของคุณ</h2>
+<p>ตรวจสอบชนิดและน้ำหนักอาหารก่อนบันทึก</p>
+<div id="foodList"></div>
+
+<select id="foodSelect"></select>
+<button class="secondary" style="width:100%" onclick="addManual()">+ เพิ่มอาหารเอง</button>
+
+<div class="energy" id="mealKcal">~0 kcal</div>
+<div class="macros">
+<div class="macro"><small>Protein</small><strong id="mealP">0 g</strong></div>
+<div class="macro"><small>Carbs</small><strong id="mealC">0 g</strong></div>
+<div class="macro"><small>Fat</small><strong id="mealF">0 g</strong></div>
+</div>
+<p id="insight">เพิ่มอาหารเพื่อดูข้อมูลโภชนาการ</p>
+
+<select id="mealType">
+<option value="Breakfast">Breakfast / มื้อเช้า</option>
+<option value="Lunch">Lunch / มื้อกลางวัน</option>
+<option value="Dinner">Dinner / มื้อเย็น</option>
+<option value="Snack">Snack / ของว่าง</option>
+</select>
+
+<button class="primary" id="saveMeal" onclick="saveMeal()" disabled>Confirm & Save Meal</button>
+<small>ค่าประมาณจากน้ำหนักที่ระบุ ไม่ใช่น้ำหนักที่ AI วัดจากภาพ</small>
+</div>
+
 <canvas id="snapshot" hidden></canvas>
 </section>
 
 <section id="journal" hidden>
 <small>FOOD MEMORY</small>
 <h1>Your journal.</h1>
-<div class="card">Coming soon</div>
+<p>ประวัติอาหารที่บันทึกในอุปกรณ์นี้</p>
+<div id="journalList"></div>
 </section>
 
 <section id="body" hidden>
 <small>BODY INTELLIGENCE</small>
 <h1>Beyond weight.</h1>
-<div class="card"><h3>Muscle mass</h3><h1>— kg</h1></div>
-<div class="card"><h3>Fat mass</h3><h1>— kg</h1></div>
+<div class="card">
+<h3>Muscle mass</h3>
+<div class="energy">— kg</div>
+</div>
+<div class="card">
+<h3>Fat mass</h3>
+<div class="energy">— kg</div>
+</div>
+<small>Body tracking — Coming soon</small>
 </section>
+
 </main>
 
 <nav>
@@ -266,33 +347,71 @@ margin:auto auto 4px;
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
 
 <script>
+// Approximate nutrients per 100 g.
+// unit = assumed edible serving weight in grams.
+const foods={
+"banana":{th:"กล้วย",k:89,p:1.1,c:22.8,f:0.3,unit:118},
+"apple":{th:"แอปเปิล",k:52,p:0.3,c:13.8,f:0.2,unit:182},
+"orange":{th:"ส้ม",k:47,p:0.9,c:11.8,f:0.1,unit:131},
+"broccoli":{th:"บรอกโคลี",k:34,p:2.8,c:6.6,f:0.4,unit:100},
+"carrot":{th:"แครอท",k:41,p:0.9,c:9.6,f:0.2,unit:61},
+"pizza":{th:"พิซซ่า",k:266,p:11,c:33,f:10,unit:107},
+"sandwich":{th:"แซนด์วิช",k:250,p:11,c:28,f:10,unit:150},
+"hot dog":{th:"ฮอตดอก",k:290,p:10,c:24,f:17,unit:100},
+"donut":{th:"โดนัท",k:452,p:5,c:51,f:25,unit:60},
+"cake":{th:"เค้ก",k:350,p:5,c:50,f:15,unit:80},
+"rice":{th:"ข้าวสวย",k:130,p:2.7,c:28.2,f:0.3,unit:150},
+"egg":{th:"ไข่ต้ม",k:155,p:12.6,c:1.1,f:10.6,unit:50},
+"chicken":{th:"อกไก่สุก",k:165,p:31,c:0,f:3.6,unit:100},
+"salmon":{th:"แซลมอนสุก",k:206,p:22,c:0,f:12,unit:100},
+"tofu":{th:"เต้าหู้แข็ง",k:144,p:17.3,c:2.8,f:8.7,unit:100},
+"yogurt":{th:"โยเกิร์ตรสธรรมชาติ",k:61,p:3.5,c:4.7,f:3.3,unit:100},
+"milk":{th:"นมสด",k:61,p:3.2,c:4.8,f:3.3,unit:200},
+"black coffee":{th:"กาแฟดำไม่ใส่น้ำตาล",k:1,p:0.1,c:0,f:0,unit:200},
+"cafe latte":{th:"ลาเต้ไม่ใส่น้ำตาล",k:45,p:2.5,c:3.5,f:2.3,unit:200},
+"water":{th:"น้ำเปล่า",k:0,p:0,c:0,f:0,unit:200}
+};
+
+const detectable=new Set([
+"banana","apple","orange","broccoli","carrot",
+"pizza","sandwich","hot dog","donut","cake"
+]);
+
+const $=id=>document.getElementById(id);
+const video=$("video");
+const photo=$("photo");
+const overlay=$("overlay");
+const ctx=overlay.getContext("2d");
 let stream=null;
 let model=null;
 let modelPromise=null;
 let facing="environment";
 let session=0;
 let timer=null;
+let latest=[];
+let selected=[];
+let journal=[];
+let storageOK=true;
+let busy=false;
 
-const video=document.getElementById("video");
-const photo=document.getElementById("photo");
-const overlay=document.getElementById("overlay");
-const ctx=overlay.getContext("2d");
-const status=document.getElementById("status");
-const badge=document.getElementById("badge");
-const hint=document.getElementById("hint");
-const results=document.getElementById("results");
-const start=document.getElementById("start");
+try{
+const saved=JSON.parse(localStorage.getItem("bodivaiMeals04")||"[]");
+if(Array.isArray(saved))journal=saved;
+}catch(e){
+storageOK=false;
+}
 
 function toggleTheme(){
 document.body.classList.toggle("light");
-document.getElementById("theme").textContent=
-document.body.classList.contains("light")?"☾":"☀";
+$("theme").textContent=document.body.classList.contains("light")?"☾":"☀";
 }
 
 function show(page){
 if(page!=="scan")stopCamera();
 document.querySelectorAll("main section").forEach(s=>s.hidden=s.id!==page);
 document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+if(page==="today")renderToday();
+if(page==="journal")renderJournal();
 window.scrollTo(0,0);
 }
 
@@ -305,12 +424,13 @@ video.srcObject=null;
 video.hidden=true;
 photo.hidden=true;
 photo.removeAttribute("src");
+latest=[];
 ctx.clearRect(0,0,overlay.width,overlay.height);
-badge.textContent="CAMERA OFF";
-hint.textContent="เปิดกล้องเพื่อเริ่มสแกน";
-status.textContent="ปิดกล้องแล้ว";
-results.textContent="ยังไม่พบวัตถุ";
-start.disabled=false;
+$("badge").textContent="CAMERA OFF";
+$("hint").textContent="เปิดกล้องเพื่อเริ่มสแกน";
+$("status").textContent="ปิดกล้องแล้ว";
+$("liveResults").textContent="ยังไม่พบอาหารที่รองรับ";
+$("start").disabled=false;
 }
 
 async function loadModel(){
@@ -318,7 +438,7 @@ if(model)return model;
 if(!modelPromise){
 modelPromise=(async()=>{
 if(!window.tf||!window.cocoSsd)
-throw new Error("AI library could not load");
+throw new Error("AI library unavailable");
 await tf.ready();
 model=await cocoSsd.load({base:"lite_mobilenet_v2"});
 return model;
@@ -333,10 +453,11 @@ return modelPromise;
 async function startCamera(){
 stopCamera();
 const id=session;
-start.disabled=true;
+$("start").disabled=true;
 video.hidden=false;
-badge.textContent="STARTING";
-status.textContent="กำลังเปิดกล้อง...";
+$("badge").textContent="STARTING";
+$("status").textContent="กำลังเปิดกล้อง...";
+
 try{
 if(!navigator.mediaDevices?.getUserMedia)
 throw new Error("HTTPS camera access required");
@@ -360,45 +481,48 @@ video.srcObject=stream;
 await video.play();
 if(id!==session)return;
 
-badge.textContent="LOADING AI";
-hint.textContent="กำลังโหลดโมเดล AI";
-status.textContent="ครั้งแรกอาจใช้เวลาสักครู่";
+$("badge").textContent="LOADING AI";
+$("hint").textContent="กำลังโหลดโมเดล AI";
 
-try{
 await loadModel();
 if(id!==session)return;
-badge.textContent="AI DETECTING";
-status.textContent="AI พร้อมตรวจจับวัตถุ";
-start.disabled=false;
+
+$("badge").textContent="AI FOOD SCANNING";
+$("status").textContent="AI พร้อมตรวจจับอาหาร";
+$("start").disabled=false;
 detect(id);
-}catch(e){
-if(id!==session)return;
-badge.textContent="LIVE CAMERA";
-hint.textContent="AI ยังไม่พร้อม";
-status.textContent="โหลด AI ไม่สำเร็จ: "+e.message;
-start.disabled=false;
-}
+
 }catch(e){
 if(id!==session)return;
 stopCamera();
-status.textContent="เปิดกล้องไม่ได้: "+e.message;
+$("status").textContent="เปิดกล้องหรือ AI ไม่สำเร็จ: "+e.message;
 }
 }
 
 async function detect(id){
 if(id!==session||!stream)return;
+if(busy){
+timer=setTimeout(()=>detect(id),300);
+return;
+}
+busy=true;
 try{
 if(video.readyState>=2&&video.videoWidth){
-const predictions=await model.detect(video,10,0.50);
+const predictions=await model.detect(video,12,0.50);
 if(id!==session)return;
-draw(predictions);
+latest=predictions.filter(p=>detectable.has(p.class));
+draw(latest);
 }
 }catch(e){
-if(id!==session)return;
-badge.textContent="LIVE CAMERA";
-hint.textContent="AI หยุดทำงาน";
-status.textContent="AI detection error: "+e.message;
+if(id===session){
+latest=[];
+ctx.clearRect(0,0,overlay.width,overlay.height);
+$("badge").textContent="AI ERROR";
+$("status").textContent=e.message;
+}
 return;
+}finally{
+busy=false;
 }
 if(id===session&&stream)
 timer=setTimeout(()=>detect(id),300);
@@ -407,7 +531,7 @@ timer=setTimeout(()=>detect(id),300);
 function draw(predictions){
 const w=overlay.clientWidth;
 const h=overlay.clientHeight;
-const dpr=Math.min(window.devicePixelRatio||1,2);
+const dpr=Math.min(devicePixelRatio||1,2);
 overlay.width=Math.round(w*dpr);
 overlay.height=Math.round(h*dpr);
 ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -417,7 +541,8 @@ const scale=Math.max(w/video.videoWidth,h/video.videoHeight);
 const ox=(w-video.videoWidth*scale)/2;
 const oy=(h-video.videoHeight*scale)/2;
 
-results.replaceChildren();
+$("liveResults").replaceChildren();
+let count=0;
 
 predictions.forEach(p=>{
 const [x,y,bw,bh]=p.bbox;
@@ -425,14 +550,18 @@ const bx=x*scale+ox;
 const by=y*scale+oy;
 const width=bw*scale;
 const height=bh*scale;
+
 if(bx+width<0||by+height<0||bx>w||by>h)return;
+
+const f=foods[p.class];
+const kcal=Math.round(f.k*f.unit/100);
+const label=p.class+" ~"+kcal+" kcal";
 
 ctx.strokeStyle="#65d9ff";
 ctx.lineWidth=2;
 ctx.strokeRect(bx,by,width,height);
-
-const label=p.class+" "+Math.round(p.score*100)+"%";
 ctx.font="600 12px sans-serif";
+
 const tw=ctx.measureText(label).width+14;
 const lx=Math.max(0,Math.min(bx,w-tw));
 const ly=Math.max(0,Math.min(by-23,h-23));
@@ -443,20 +572,17 @@ ctx.fillStyle="#91ddf8";
 ctx.fillText(label,lx+7,ly+15);
 
 const row=document.createElement("div");
-row.className="result";
-const name=document.createElement("span");
-name.textContent=p.class;
-const score=document.createElement("span");
-score.textContent=Math.round(p.score*100)+"%";
-row.append(name,score);
-results.append(row);
+row.className="food";
+row.textContent=f.th+" · ~"+kcal+" kcal / "+f.unit+" g สมมติ · "+Math.round(p.score*100)+"%";
+$("liveResults").append(row);
+count++;
 });
 
-if(!results.children.length){
-results.textContent="ยังไม่พบวัตถุ";
-hint.textContent="ลองเล็งไปที่อาหารหรือสิ่งของ";
+if(!count){
+$("liveResults").textContent="ยังไม่พบอาหารที่รองรับ";
+$("hint").textContent="ลองเล็งไปที่อาหาร หรือเพิ่มเอง";
 }else{
-hint.textContent=results.children.length+" object(s) detected";
+$("hint").textContent=count+" food item(s) · estimated serving";
 }
 }
 
@@ -467,26 +593,242 @@ startCamera();
 
 function capture(){
 if(!stream||!video.videoWidth){
-status.textContent="กรุณาเปิดกล้องก่อน";
+$("status").textContent="กรุณาเปิดกล้องก่อน";
 return;
 }
-const canvas=document.getElementById("snapshot");
+
+const canvas=$("snapshot");
 canvas.width=video.videoWidth;
 canvas.height=video.videoHeight;
 canvas.getContext("2d").drawImage(video,0,0);
-const image=canvas.toDataURL("image/jpeg",0.85);
+const image=canvas.toDataURL("image/jpeg",0.8);
+
+const detected=latest.map(p=>({
+name:p.class,
+grams:foods[p.class].unit,
+qty:1
+}));
+
+if(selected.length&&!confirm("แทนที่รายการอาหารที่กำลังตรวจสอบด้วยผลสแกนใหม่?"))return;
+
 stopCamera();
 photo.src=image;
 photo.hidden=false;
-badge.textContent="CAPTURED";
-hint.textContent="Photo captured";
-status.textContent="ถ่ายภาพสำเร็จ ภาพไม่ได้ถูกอัปโหลด";
+selected=detected;
+
+$("badge").textContent="MEAL CAPTURED";
+$("hint").textContent="ตรวจสอบอาหารด้านล่าง";
+$("status").textContent="ภาพอยู่ในเครื่องชั่วคราว ไม่ได้อัปโหลด";
+
+renderMeal();
+$("review").scrollIntoView({behavior:"smooth",block:"start"});
 }
+
+function addManual(){
+selected.push({
+name:$("foodSelect").value,
+grams:foods[$("foodSelect").value].unit,
+qty:1
+});
+renderMeal();
+}
+
+function totals(items){
+return items.reduce((sum,item)=>{
+const f=foods[item.name];
+if(!f)return sum;
+const ratio=item.grams*item.qty/100;
+sum.k+=f.k*ratio;
+sum.p+=f.p*ratio;
+sum.c+=f.c*ratio;
+sum.f+=f.f*ratio;
+return sum;
+},{k:0,p:0,c:0,f:0});
+}
+
+function updateTotals(){
+const t=totals(selected);
+$("mealKcal").textContent="~"+Math.round(t.k)+" kcal";
+$("mealP").textContent=t.p.toFixed(1)+" g";
+$("mealC").textContent=t.c.toFixed(1)+" g";
+$("mealF").textContent=t.f.toFixed(1)+" g";
+$("saveMeal").disabled=!selected.length||
+selected.some(x=>!Number.isFinite(x.grams)||x.grams<=0||!Number.isFinite(x.qty)||x.qty<=0);
+
+if(!selected.length){
+$("insight").textContent="เพิ่มอาหารเพื่อดูข้อมูลโภชนาการ";
+}else if(selected.every(x=>["banana","apple","orange"].includes(x.name))){
+$("insight").textContent="ผลไม้ให้คาร์โบไฮเดรตและใยอาหาร หากเป็นมื้อหลัก อาจเพิ่มแหล่งโปรตีนตามความเหมาะสม";
+}else{
+$("insight").textContent="ตรวจสอบปริมาณ ส่วนผสม น้ำมัน และซอสก่อนยืนยันมื้ออาหาร";
+}
+}
+
+function renderMeal(){
+const list=$("foodList");
+list.replaceChildren();
+
+selected.forEach((item,i)=>{
+const div=document.createElement("div");
+div.className="food";
+
+const row=document.createElement("div");
+row.className="row";
+
+const title=document.createElement("strong");
+title.textContent=foods[item.name].th+" / "+item.name;
+
+const remove=document.createElement("button");
+remove.className="secondary";
+remove.textContent="×";
+remove.setAttribute("aria-label","ลบอาหาร");
+remove.onclick=()=>{
+selected.splice(i,1);
+renderMeal();
+};
+row.append(title,remove);
+
+const fields=document.createElement("div");
+fields.className="row";
+
+function field(label,value,key,max){
+const wrap=document.createElement("label");
+wrap.style.flex="1";
+wrap.textContent=label;
+const input=document.createElement("input");
+input.type="number";
+input.min="1";
+input.max=max;
+input.step="any";
+input.value=value;
+input.inputMode="decimal";
+input.oninput=()=>{
+item[key]=input.valueAsNumber;
+if(item[key]>max)item[key]=NaN;
+updateTotals();
+};
+wrap.append(input);
+return wrap;
+}
+
+fields.append(
+field("กรัมต่อชิ้น",item.grams,"grams",10000),
+field("จำนวนชิ้น",item.qty,"qty",100)
+);
+div.append(row,fields);
+list.append(div);
+});
+updateTotals();
+}
+
+function dateKey(date){
+const d=new Date(date);
+return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+}
+
+function persist(){
+try{
+localStorage.setItem("bodivaiMeals04",JSON.stringify(journal));
+storageOK=true;
+return true;
+}catch(e){
+storageOK=false;
+return false;
+}
+}
+
+function saveMeal(){
+if($("saveMeal").disabled)return;
+
+const entry={
+id:Date.now(),
+date:new Date().toISOString(),
+type:$("mealType").value,
+items:selected.map(x=>({...x}))
+};
+
+journal.unshift(entry);
+const saved=persist();
+selected=[];
+renderMeal();
+show("journal");
+
+alert(saved?"บันทึกอาหารเรียบร้อย":"บันทึกได้ชั่วคราว แต่เบราว์เซอร์ไม่อนุญาตให้เก็บข้อมูลถาวร");
+}
+
+function renderToday(){
+const entries=journal.filter(x=>dateKey(x.date)===dateKey(new Date()));
+const t=totals(entries.flatMap(x=>x.items));
+$("todayKcal").textContent=Math.round(t.k)+" kcal";
+$("todayP").textContent=t.p.toFixed(1)+" g";
+$("todayC").textContent=t.c.toFixed(1)+" g";
+$("todayF").textContent=t.f.toFixed(1)+" g";
+$("todayCount").textContent=entries.length+" มื้อที่บันทึกวันนี้";
+}
+
+function renderJournal(){
+const list=$("journalList");
+list.replaceChildren();
+
+if(!journal.length){
+list.textContent="ยังไม่มีประวัติอาหาร";
+return;
+}
+
+journal.forEach(entry=>{
+const card=document.createElement("div");
+card.className="card";
+
+const time=document.createElement("small");
+time.textContent=new Date(entry.date).toLocaleString();
+
+const title=document.createElement("h2");
+title.textContent=entry.type;
+
+const items=document.createElement("p");
+items.textContent=entry.items.map(x=>
+(foods[x.name]?.th||x.name)+" "+(x.grams*x.qty)+" g"
+).join(" · ");
+
+const t=totals(entry.items);
+const energy=document.createElement("div");
+energy.className="energy";
+energy.textContent="~"+Math.round(t.k)+" kcal";
+
+const nutrients=document.createElement("small");
+nutrients.textContent="P "+t.p.toFixed(1)+" g · C "+t.c.toFixed(1)+" g · F "+t.f.toFixed(1)+" g";
+
+const del=document.createElement("button");
+del.className="secondary";
+del.style.marginTop="14px";
+del.textContent="ลบรายการ";
+del.onclick=()=>{
+if(!confirm("ลบมื้ออาหารนี้?"))return;
+journal=journal.filter(x=>x!==entry);
+if(!persist())alert("ไม่สามารถอัปเดตข้อมูลถาวรได้");
+renderJournal();
+renderToday();
+};
+
+card.append(time,title,items,energy,nutrients,document.createElement("br"),del);
+list.append(card);
+});
+}
+
+Object.entries(foods).forEach(([key,f])=>{
+const option=document.createElement("option");
+option.value=key;
+option.textContent=f.th+" / "+key;
+$("foodSelect").append(option);
+});
 
 window.addEventListener("pagehide",stopCamera);
 document.addEventListener("visibilitychange",()=>{
 if(document.hidden)stopCamera();
 });
+
+renderMeal();
+renderToday();
 </script>
 </body>
 </html>
