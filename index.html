@@ -4,338 +4,488 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<title>bodiVAI</title>
+<meta name="theme-color" content="#191b20">
+<title>bodiVAI Alpha 0.3</title>
 <style>
-* { box-sizing: border-box; }
-:root {
-  --text: #f5f8fa;
-  --muted: #b9c1ca;
-  --card: rgba(255,255,255,.08);
-  --blue: #65d9ff;
+*{box-sizing:border-box}
+:root{
+--text:#f5f8fa;
+--muted:#b9c1ca;
+--card:rgba(255,255,255,.08);
+--blue:#65d9ff;
 }
-body {
-  margin: 0;
-  min-height: 100dvh;
-  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-  color: var(--text);
-  background: linear-gradient(145deg,#626772 0%,#343941 30%,#191d23 65%,#101216 100%) fixed;
+body{
+margin:0;
+min-height:100dvh;
+font-family:-apple-system,BlinkMacSystemFont,sans-serif;
+color:var(--text);
+background:linear-gradient(145deg,#626772,#343941 30%,#191d23 65%,#101216) fixed;
 }
-body.light {
-  --text: #172b3a;
-  --muted: #607789;
-  --card: rgba(255,255,255,.85);
-  --blue: #007ca8;
-  background: linear-gradient(145deg,#fff,#e5edf3) fixed;
+body.light{
+--text:#172b3a;
+--muted:#607789;
+--card:rgba(255,255,255,.85);
+--blue:#007ca8;
+background:linear-gradient(145deg,#fff,#e5edf3) fixed;
 }
-header {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  padding:24px 20px;
+header{
+display:flex;
+align-items:center;
+justify-content:space-between;
+padding:16px 18px;
 }
-.logo { font-size:30px; font-weight:750; letter-spacing:-1.5px; }
-.logo span {
-  background:linear-gradient(#d5f6ff,#00b7e9);
-  -webkit-background-clip:text;
-  -webkit-text-fill-color:transparent;
+.logo{
+font-size:29px;
+font-weight:750;
+letter-spacing:-1.5px;
 }
-main { padding:0 20px 115px; }
-h1 { font-size:28px; margin:10px 0; }
-p, small { color:var(--muted); line-height:1.6; }
-.card {
-  background:var(--card);
-  border:1px solid rgba(150,160,170,.18);
-  border-radius:22px;
-  padding:20px;
-  margin:16px 0;
+.logo span{
+background:linear-gradient(#d5f6ff,#00b7e9);
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
 }
-button {
-  font:inherit;
-  cursor:pointer;
-  border:0;
-  border-radius:16px;
-  padding:14px;
+main{padding:0 16px calc(120px + env(safe-area-inset-bottom))}
+h1{font-size:26px;margin:8px 0}
+p,small{color:var(--muted);line-height:1.5}
+.card{
+background:var(--card);
+border:1px solid rgba(150,160,170,.18);
+border-radius:20px;
+padding:18px;
+margin:14px 0;
 }
-.primary {
-  background:linear-gradient(135deg,#c5f3ff,#54d2f7,#00b7e9);
-  color:#102b38;
-  font-weight:650;
-  width:100%;
-  margin:8px 0;
+button{
+font:inherit;
+cursor:pointer;
+border:0;
+border-radius:16px;
+padding:12px;
 }
-.secondary {
-  background:var(--card);
-  color:var(--text);
-  border:1px solid rgba(150,160,170,.3);
+button:disabled{opacity:.4}
+.primary{
+background:linear-gradient(135deg,#c5f3ff,#54d2f7,#00b7e9);
+color:#102b38;
+font-weight:650;
+width:100%;
+margin:8px 0;
 }
-.camera {
-  position:relative;
-  overflow:hidden;
-  border-radius:24px;
-  background:#080b10;
-  aspect-ratio:3/4;
-  margin:18px 0;
+.secondary{
+background:var(--card);
+color:var(--text);
+border:1px solid rgba(150,160,170,.3);
 }
-video, #photo {
-  width:100%;
-  height:100%;
-  object-fit:contain;
-  position:absolute;
-  inset:0;
+.camera{
+position:relative;
+overflow:hidden;
+border-radius:24px;
+background:#080b10;
+height:clamp(230px,43dvh,480px);
+margin:12px 0;
 }
-.frame {
-  position:absolute;
-  inset:18%;
-  pointer-events:none;
-  background:
-    linear-gradient(#65d9ff,#65d9ff) top left/28px 3px,
-    linear-gradient(#65d9ff,#65d9ff) top left/3px 28px,
-    linear-gradient(#65d9ff,#65d9ff) top right/28px 3px,
-    linear-gradient(#65d9ff,#65d9ff) top right/3px 28px,
-    linear-gradient(#65d9ff,#65d9ff) bottom left/28px 3px,
-    linear-gradient(#65d9ff,#65d9ff) bottom left/3px 28px,
-    linear-gradient(#65d9ff,#65d9ff) bottom right/28px 3px,
-    linear-gradient(#65d9ff,#65d9ff) bottom right/3px 28px;
-  background-repeat:no-repeat;
+video,#photo,#overlay{
+position:absolute;
+inset:0;
+width:100%;
+height:100%;
 }
-.scanline {
-  position:absolute;
-  left:18%;
-  right:18%;
-  height:2px;
-  background:#65d9ff;
-  box-shadow:0 0 12px #65d9ff;
-  animation:scan 3s infinite alternate ease-in-out;
-  pointer-events:none;
+video,#photo{object-fit:cover}
+#overlay{pointer-events:none}
+.camera-label{
+position:absolute;
+top:12px;
+left:12px;
+color:#91ddf8;
+background:#101216dd;
+padding:8px 12px;
+border-radius:20px;
+font-size:11px;
 }
-@keyframes scan {
-  from {top:18%;}
-  to {top:82%;}
+.camera-hint{
+position:absolute;
+bottom:12px;
+left:12px;
+right:12px;
+text-align:center;
+background:#101216dd;
+color:#fff;
+border-radius:12px;
+padding:10px;
+font-size:12px;
 }
-.camera-label {
-  position:absolute;
-  top:16px;
-  left:16px;
-  color:#91ddf8;
-  background:#101216cc;
-  padding:8px 12px;
-  border-radius:20px;
-  font-size:12px;
+.controls{
+display:flex;
+align-items:center;
+justify-content:center;
+gap:26px;
+margin:14px 0;
 }
-.controls { display:flex; gap:10px; }
-.controls button { flex:1; }
-nav {
-  position:fixed;
-  bottom:0;
-  left:0;
-  right:0;
-  display:flex;
-  justify-content:space-around;
-  padding:10px 4px calc(12px + env(safe-area-inset-bottom));
-  background:rgba(18,20,24,.94);
-  backdrop-filter:blur(20px);
+.round{
+width:48px;
+height:48px;
+border-radius:50%;
+font-size:22px;
+padding:0;
 }
-nav button {
-  background:none;
-  color:#aab0b9;
-  font-size:11px;
-  padding:8px;
+.shutter{
+width:66px;
+height:66px;
+border-radius:50%;
+background:linear-gradient(#c5f3ff,#00b7e9);
+border:5px solid #29343d;
+outline:2px solid #65d9ff;
+color:#102b38;
+font-size:25px;
 }
-nav button.active { color:#65d9ff; }
-nav b { display:block; font-size:23px; margin-bottom:5px; }
-nav .scan-button b {
-  background:linear-gradient(#b5eeff,#13bdf0);
-  color:#102b38;
-  border-radius:50%;
-  width:43px;
-  height:43px;
-  line-height:43px;
-  margin:auto auto 5px;
+.result{
+display:flex;
+justify-content:space-between;
+padding:10px 0;
+border-bottom:1px solid #8883;
 }
-section[hidden], [hidden] { display:none !important; }
-#status { font-size:13px; overflow-wrap:anywhere; }
+nav{
+position:fixed;
+z-index:10;
+bottom:0;
+left:0;
+right:0;
+display:flex;
+justify-content:space-around;
+padding:8px 4px calc(10px + env(safe-area-inset-bottom));
+background:rgba(18,20,24,.96);
+backdrop-filter:blur(20px);
+}
+nav button{
+background:none;
+color:#aab0b9;
+font-size:11px;
+padding:6px;
+}
+nav button.active{color:#65d9ff}
+nav b{
+display:block;
+font-size:23px;
+margin-bottom:4px;
+}
+nav .scan-button b{
+background:linear-gradient(#b5eeff,#13bdf0);
+color:#102b38;
+border-radius:50%;
+width:42px;
+height:42px;
+line-height:42px;
+margin:auto auto 4px;
+}
+[hidden]{display:none!important}
+#status{font-size:12px;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
-
 <header>
-  <div class="logo">bodiV<span>AI</span></div>
-  <button class="secondary" id="theme" onclick="toggleTheme()">☀</button>
+<div class="logo">bodiV<span>AI</span></div>
+<button class="secondary" id="theme" onclick="toggleTheme()">☀</button>
 </header>
 
 <main>
 <section id="today">
-  <small>PERSONAL HEALTH INTELLIGENCE</small>
-  <h1>Good morning.</h1>
-  <div class="card">
-    <small>Daily nutrition</small>
-    <h1>— kcal</h1>
-    <p>เริ่มต้นบันทึกอาหารของคุณ</p>
-  </div>
-  <button class="primary" onclick="show('scan')">⌗ Scan your food</button>
-  <div class="card">
-    <h3>Body composition</h3>
-    <p>Muscle mass — kg</p>
-    <p>Fat mass — kg</p>
-  </div>
+<small>PERSONAL HEALTH INTELLIGENCE</small>
+<h1>Good morning.</h1>
+<div class="card">
+<small>Daily nutrition</small>
+<h1>— kcal</h1>
+<p>เริ่มต้นบันทึกอาหารของคุณ</p>
+</div>
+<button class="primary" onclick="show('scan')">⌗ Scan your food</button>
+<div class="card">
+<h3>Body composition</h3>
+<p>Muscle mass — kg</p>
+<p>Fat mass — kg</p>
+</div>
+<small>Mobile Alpha 0.3</small>
 </section>
 
 <section id="plan" hidden>
-  <small>MEAL PLANNING</small>
-  <h1>Your daily plan.</h1>
-  <div class="card">Meal planning — Coming soon</div>
+<small>MEAL PLANNING</small>
+<h1>Your daily plan.</h1>
+<div class="card">Coming soon</div>
 </section>
 
 <section id="scan" hidden>
-  <small>UNIVERSAL SCANNER</small>
-  <h1>Scan your food.</h1>
-  <div class="camera">
-    <video id="video" autoplay playsinline muted></video>
-    <img id="photo" alt="Captured food" hidden>
-    <div class="frame"></div>
-    <div class="scanline" id="line" hidden></div>
-    <div class="camera-label" id="badge">CAMERA READY</div>
-  </div>
-  <button class="primary" onclick="startCamera()">เปิดกล้อง / Start camera</button>
-  <div class="controls">
-    <button class="secondary" onclick="switchCamera()">↻ Flip</button>
-    <button class="secondary" onclick="capture()">◉ Capture</button>
-    <button class="secondary" onclick="stopCamera()">■ Stop</button>
-  </div>
-  <p id="status" role="status">กดเปิดกล้องและอนุญาตให้ Safari เข้าถึงกล้อง</p>
-  <small>Alpha 0.2 — Live camera test. AI food detection is not connected yet.</small>
-  <canvas id="canvas" hidden></canvas>
+<small>AI LIVE DETECTION</small>
+<h1>Scan your food.</h1>
+
+<div class="camera" id="camera">
+<video id="video" autoplay playsinline muted></video>
+<img id="photo" alt="Captured image" hidden>
+<canvas id="overlay"></canvas>
+<div class="camera-label" id="badge">CAMERA READY</div>
+<div class="camera-hint" id="hint">เปิดกล้องเพื่อเริ่มสแกน</div>
+</div>
+
+<button class="primary" id="start" onclick="startCamera()">เปิดกล้อง / Start camera</button>
+
+<div class="controls">
+<button class="secondary round" aria-label="Switch camera" onclick="switchCamera()">↻</button>
+<button class="shutter" aria-label="Capture" onclick="capture()">◉</button>
+<button class="secondary round" aria-label="Stop camera" onclick="stopCamera()">■</button>
+</div>
+
+<p id="status" role="status">AI model will load when you open the camera.</p>
+
+<div class="card">
+<small>LIVE DETECTION RESULTS</small>
+<div id="results">ยังไม่พบวัตถุ</div>
+</div>
+
+<small>Experimental object detection. Food type, portion and calories are not yet calculated.</small>
+<canvas id="snapshot" hidden></canvas>
 </section>
 
 <section id="journal" hidden>
-  <small>FOOD MEMORY</small>
-  <h1>Your journal.</h1>
-  <div class="card">Food journal — Coming soon</div>
+<small>FOOD MEMORY</small>
+<h1>Your journal.</h1>
+<div class="card">Coming soon</div>
 </section>
 
 <section id="body" hidden>
-  <small>BODY INTELLIGENCE</small>
-  <h1>Beyond weight.</h1>
-  <div class="card">
-    <h3>Muscle mass</h3>
-    <h1>— kg</h1>
-  </div>
-  <div class="card">
-    <h3>Fat mass</h3>
-    <h1>— kg</h1>
-  </div>
+<small>BODY INTELLIGENCE</small>
+<h1>Beyond weight.</h1>
+<div class="card"><h3>Muscle mass</h3><h1>— kg</h1></div>
+<div class="card"><h3>Fat mass</h3><h1>— kg</h1></div>
 </section>
 </main>
 
 <nav>
-  <button data-page="today" class="active" onclick="show('today')"><b>⌂</b>Today</button>
-  <button data-page="plan" onclick="show('plan')"><b>▦</b>Plan</button>
-  <button data-page="scan" class="scan-button" onclick="show('scan')"><b>⌗</b>Scan</button>
-  <button data-page="journal" onclick="show('journal')"><b>▤</b>Journal</button>
-  <button data-page="body" onclick="show('body')"><b>♡</b>Body</button>
+<button data-page="today" class="active" onclick="show('today')"><b>⌂</b>Today</button>
+<button data-page="plan" onclick="show('plan')"><b>▦</b>Plan</button>
+<button data-page="scan" class="scan-button" onclick="show('scan')"><b>⌗</b>Scan</button>
+<button data-page="journal" onclick="show('journal')"><b>▤</b>Journal</button>
+<button data-page="body" onclick="show('body')"><b>♡</b>Body</button>
 </nav>
 
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
+
 <script>
-let stream = null;
-let facing = "environment";
-let requestId = 0;
-const video = document.getElementById("video");
-const photo = document.getElementById("photo");
-const status = document.getElementById("status");
-const badge = document.getElementById("badge");
-const line = document.getElementById("line");
+let stream=null;
+let model=null;
+let modelPromise=null;
+let facing="environment";
+let session=0;
+let timer=null;
 
-function toggleTheme() {
-  document.body.classList.toggle("light");
-  document.getElementById("theme").textContent =
-    document.body.classList.contains("light") ? "☾" : "☀";
+const video=document.getElementById("video");
+const photo=document.getElementById("photo");
+const overlay=document.getElementById("overlay");
+const ctx=overlay.getContext("2d");
+const status=document.getElementById("status");
+const badge=document.getElementById("badge");
+const hint=document.getElementById("hint");
+const results=document.getElementById("results");
+const start=document.getElementById("start");
+
+function toggleTheme(){
+document.body.classList.toggle("light");
+document.getElementById("theme").textContent=
+document.body.classList.contains("light")?"☾":"☀";
 }
 
-function show(page) {
-  if(page !== "scan") stopCamera();
-  document.querySelectorAll("main section").forEach(s => {
-    s.hidden = s.id !== page;
-  });
-  document.querySelectorAll("nav button").forEach(b => {
-    b.classList.toggle("active", b.dataset.page === page);
-  });
-  window.scrollTo(0,0);
+function show(page){
+if(page!=="scan")stopCamera();
+document.querySelectorAll("main section").forEach(s=>s.hidden=s.id!==page);
+document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+window.scrollTo(0,0);
 }
 
-function stopCamera() {
-  requestId++;
-  if(stream) {
-    stream.getTracks().forEach(t => t.stop());
-    stream = null;
-  }
-  video.srcObject = null;
-  line.hidden = true;
-  badge.textContent = "CAMERA OFF";
-  status.textContent = "ปิดกล้องแล้ว";
+function stopCamera(){
+session++;
+clearTimeout(timer);
+if(stream)stream.getTracks().forEach(t=>t.stop());
+stream=null;
+video.srcObject=null;
+video.hidden=true;
+photo.hidden=true;
+photo.removeAttribute("src");
+ctx.clearRect(0,0,overlay.width,overlay.height);
+badge.textContent="CAMERA OFF";
+hint.textContent="เปิดกล้องเพื่อเริ่มสแกน";
+status.textContent="ปิดกล้องแล้ว";
+results.textContent="ยังไม่พบวัตถุ";
+start.disabled=false;
 }
 
-async function startCamera() {
-  stopCamera();
-  const id = requestId;
-  photo.hidden = true;
-  video.hidden = false;
-  status.textContent = "กำลังเปิดกล้อง...";
-  try {
-    if(!navigator.mediaDevices?.getUserMedia) {
-      throw new Error("Camera requires HTTPS and a supported browser.");
-    }
-    const next = await navigator.mediaDevices.getUserMedia({
-      video: {
-        facingMode: {ideal:facing},
-        width:{ideal:1280},
-        height:{ideal:720}
-      },
-      audio:false
-    });
-    if(id !== requestId) {
-      next.getTracks().forEach(t => t.stop());
-      return;
-    }
-    stream = next;
-    video.srcObject = stream;
-    await video.play();
-    if(id !== requestId) return;
-    badge.textContent = "LIVE CAMERA";
-    line.hidden = false;
-    status.textContent = "กล้องพร้อมใช้งาน — ทดลองเล็งไปที่อาหาร";
-  } catch(error) {
-    if(id !== requestId) return;
-    stopCamera();
-    status.textContent = "เปิดกล้องไม่ได้: " + error.message;
-  }
+async function loadModel(){
+if(model)return model;
+if(!modelPromise){
+modelPromise=(async()=>{
+if(!window.tf||!window.cocoSsd)
+throw new Error("AI library could not load");
+await tf.ready();
+model=await cocoSsd.load({base:"lite_mobilenet_v2"});
+return model;
+})().catch(e=>{
+modelPromise=null;
+throw e;
+});
+}
+return modelPromise;
 }
 
-function switchCamera() {
-  facing = facing === "environment" ? "user" : "environment";
-  startCamera();
+async function startCamera(){
+stopCamera();
+const id=session;
+start.disabled=true;
+video.hidden=false;
+badge.textContent="STARTING";
+status.textContent="กำลังเปิดกล้อง...";
+try{
+if(!navigator.mediaDevices?.getUserMedia)
+throw new Error("HTTPS camera access required");
+
+const next=await navigator.mediaDevices.getUserMedia({
+video:{
+facingMode:{ideal:facing},
+width:{ideal:640},
+height:{ideal:480}
+},
+audio:false
+});
+
+if(id!==session){
+next.getTracks().forEach(t=>t.stop());
+return;
 }
 
-function capture() {
-  if(!stream || !video.videoWidth) {
-    status.textContent = "กรุณาเปิดกล้องก่อน";
-    return;
-  }
-  const canvas = document.getElementById("canvas");
-  canvas.width = video.videoWidth;
-  canvas.height = video.videoHeight;
-  canvas.getContext("2d").drawImage(video,0,0);
-  photo.src = canvas.toDataURL("image/jpeg",0.85);
-  photo.hidden = false;
-  video.hidden = true;
-  stopCamera();
-  badge.textContent = "CAPTURED";
-  status.textContent = "ถ่ายภาพสำเร็จ — ภาพอยู่ในเครื่องชั่วคราว ไม่ได้ส่งไปยังเซิร์ฟเวอร์";
+stream=next;
+video.srcObject=stream;
+await video.play();
+if(id!==session)return;
+
+badge.textContent="LOADING AI";
+hint.textContent="กำลังโหลดโมเดล AI";
+status.textContent="ครั้งแรกอาจใช้เวลาสักครู่";
+
+try{
+await loadModel();
+if(id!==session)return;
+badge.textContent="AI DETECTING";
+status.textContent="AI พร้อมตรวจจับวัตถุ";
+start.disabled=false;
+detect(id);
+}catch(e){
+if(id!==session)return;
+badge.textContent="LIVE CAMERA";
+hint.textContent="AI ยังไม่พร้อม";
+status.textContent="โหลด AI ไม่สำเร็จ: "+e.message;
+start.disabled=false;
+}
+}catch(e){
+if(id!==session)return;
+stopCamera();
+status.textContent="เปิดกล้องไม่ได้: "+e.message;
+}
+}
+
+async function detect(id){
+if(id!==session||!stream)return;
+try{
+if(video.readyState>=2&&video.videoWidth){
+const predictions=await model.detect(video,10,0.50);
+if(id!==session)return;
+draw(predictions);
+}
+}catch(e){
+if(id!==session)return;
+badge.textContent="LIVE CAMERA";
+hint.textContent="AI หยุดทำงาน";
+status.textContent="AI detection error: "+e.message;
+return;
+}
+if(id===session&&stream)
+timer=setTimeout(()=>detect(id),300);
+}
+
+function draw(predictions){
+const w=overlay.clientWidth;
+const h=overlay.clientHeight;
+const dpr=Math.min(window.devicePixelRatio||1,2);
+overlay.width=Math.round(w*dpr);
+overlay.height=Math.round(h*dpr);
+ctx.setTransform(dpr,0,0,dpr,0,0);
+ctx.clearRect(0,0,w,h);
+
+const scale=Math.max(w/video.videoWidth,h/video.videoHeight);
+const ox=(w-video.videoWidth*scale)/2;
+const oy=(h-video.videoHeight*scale)/2;
+
+results.replaceChildren();
+
+predictions.forEach(p=>{
+const [x,y,bw,bh]=p.bbox;
+const bx=x*scale+ox;
+const by=y*scale+oy;
+const width=bw*scale;
+const height=bh*scale;
+if(bx+width<0||by+height<0||bx>w||by>h)return;
+
+ctx.strokeStyle="#65d9ff";
+ctx.lineWidth=2;
+ctx.strokeRect(bx,by,width,height);
+
+const label=p.class+" "+Math.round(p.score*100)+"%";
+ctx.font="600 12px sans-serif";
+const tw=ctx.measureText(label).width+14;
+const lx=Math.max(0,Math.min(bx,w-tw));
+const ly=Math.max(0,Math.min(by-23,h-23));
+
+ctx.fillStyle="#102b38";
+ctx.fillRect(lx,ly,tw,23);
+ctx.fillStyle="#91ddf8";
+ctx.fillText(label,lx+7,ly+15);
+
+const row=document.createElement("div");
+row.className="result";
+const name=document.createElement("span");
+name.textContent=p.class;
+const score=document.createElement("span");
+score.textContent=Math.round(p.score*100)+"%";
+row.append(name,score);
+results.append(row);
+});
+
+if(!results.children.length){
+results.textContent="ยังไม่พบวัตถุ";
+hint.textContent="ลองเล็งไปที่อาหารหรือสิ่งของ";
+}else{
+hint.textContent=results.children.length+" object(s) detected";
+}
+}
+
+function switchCamera(){
+facing=facing==="environment"?"user":"environment";
+startCamera();
+}
+
+function capture(){
+if(!stream||!video.videoWidth){
+status.textContent="กรุณาเปิดกล้องก่อน";
+return;
+}
+const canvas=document.getElementById("snapshot");
+canvas.width=video.videoWidth;
+canvas.height=video.videoHeight;
+canvas.getContext("2d").drawImage(video,0,0);
+const image=canvas.toDataURL("image/jpeg",0.85);
+stopCamera();
+photo.src=image;
+photo.hidden=false;
+badge.textContent="CAPTURED";
+hint.textContent="Photo captured";
+status.textContent="ถ่ายภาพสำเร็จ ภาพไม่ได้ถูกอัปโหลด";
 }
 
 window.addEventListener("pagehide",stopCamera);
 document.addEventListener("visibilitychange",()=>{
-  if(document.hidden) stopCamera();
+if(document.hidden)stopCamera();
 });
 </script>
 </body>
