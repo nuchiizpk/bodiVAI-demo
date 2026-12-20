@@ -1,332 +1,219 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="th">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#191b20">
-<title>bodiVAI Alpha 0.4</title>
-<script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
-<style>
-*{box-sizing:border-box}
-body{
- margin:0;
- min-height:100dvh;
- background:linear-gradient(150deg,#555b65,#292d34 48%,#131519);
- color:#f5f8fa;
- font-family:-apple-system,BlinkMacSystemFont,sans-serif;
-}
-main{padding:20px 16px 120px;max-width:600px;margin:auto}
-h1{font-size:34px;margin:10px 0 20px}
-small{color:#b9c1ca}
-.brand{font-size:25px;font-weight:800;margin-bottom:25px}
-.blue{color:#65d9ff}
-.camera{
- position:relative;
- background:#101216;
- border-radius:26px;
- overflow:hidden;
- aspect-ratio:4/3;
-}
-video{width:100%;height:100%;object-fit:cover}
-.frame{
- position:absolute;
- inset:22% 12%;
- border:2px solid #65d9ff;
- border-radius:18px;
- pointer-events:none;
-}
-.line{
- position:absolute;
- left:12%;right:12%;top:50%;
- height:2px;background:#65d9ff;
- box-shadow:0 0 15px #65d9ff;
- animation:scan 2s infinite alternate ease-in-out;
-}
-@keyframes scan{from{top:25%}to{top:75%}}
-.status{
- position:absolute;top:14px;left:14px;
- background:#101216dc;color:#91ddf8;
- padding:10px 15px;border-radius:20px;
- font-size:12px;
-}
-button{
- border:0;border-radius:18px;
- padding:16px;font-size:16px;font-weight:700;
- cursor:pointer;
-}
-.primary{
- width:100%;margin-top:16px;
- background:linear-gradient(110deg,#c2f4ff,#00b8e3);
- color:#10232c;
-}
-.secondary{
- width:100%;margin-top:10px;
- background:#ffffff12;color:white;
-}
-.card{
- background:#ffffff0d;
- border:1px solid #ffffff19;
- border-radius:22px;
- padding:18px;margin-top:18px;
-}
-#productImage{
- width:100%;height:150px;
- object-fit:contain;border-radius:14px;
- background:#ffffff08;
-}
-#productName{font-size:22px;font-weight:700}
-.nutrients{
- display:grid;
- grid-template-columns:repeat(3,1fr);
- gap:8px;margin:16px 0;
-}
-.nutrient{
- background:#ffffff0c;
- padding:12px 5px;
- text-align:center;border-radius:14px;
-}
-.nutrient strong{display:block;color:#91ddf8}
-input{
- width:100%;padding:14px;margin-top:8px;
- background:#ffffff12;color:white;
- border:1px solid #ffffff25;border-radius:12px;
- font-size:18px;
-}
-nav{
- position:fixed;bottom:0;left:0;right:0;
- display:flex;justify-content:space-around;
- background:#15171cee;
- padding:15px 0 calc(15px + env(safe-area-inset-bottom));
-}
-nav div{text-align:center;font-size:12px;color:#aab2bc}
-nav span{display:block;font-size:25px;margin-bottom:5px}
-nav .active{color:#65d9ff}
-[hidden]{display:none!important}
-</style>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <title>bodiVAI Alpha 0.5</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3"></script>
+    <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: linear-gradient(145deg, #626772, #343941 35%, #101216) fixed;
+            color: #f5f8fa;
+            font: 16px -apple-system, BlinkMacSystemFont, sans-serif
+        }
+
+        main {
+            max-width: 650px;
+            margin: auto;
+            padding: 22px 16px 125px
+        }
+
+        h1 {
+            font-size: 32px
+        }
+
+        small {
+            color: #c1cbd4
+        }
+
+        b.brand {
+            font-size: 30px
+        }
+
+        .blue {
+            color: #65d9ff
+        }
+
+        .camera {
+            position: relative;
+            overflow: hidden;
+            border-radius: 24px;
+            background: #101216;
+            aspect-ratio: 4/3
+        }
+
+        video,
+        canvas.overlay {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            inset: 0
+        }
+
+        canvas.overlay {
+            pointer-events: none
+        }
+
+        #status {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: #101216dd;
+            padding: 9px;
+            border-radius: 12px;
+            font-size: 12px;
+            color: #91ddf8
+        }
+
+        button,
+        input {
+            font: inherit;
+            border-radius: 14px;
+            padding: 12px;
+            border: 1px solid #ffffff25
+        }
+
+        button {
+            background: #ffffff15;
+            color: white;
+            cursor: pointer
+        }
+
+        button.primary {
+            background: linear-gradient(110deg, #baf3ff, #00b8e3);
+            color: #10232c;
+            font-weight: bold
+        }
+
+        input {
+            width: 100%;
+            background: #101216;
+            color: white;
+            margin: 8px 0
+        }
+
+        .card {
+            background: #ffffff0c;
+            border: 1px solid #ffffff20;
+            border-radius: 20px;
+            padding: 16px;
+            margin: 14px 0;
+            overflow-wrap: anywhere
+        }
+
+        .controls {
+            display: flex;
+            gap: 8px;
+            margin: 12px 0
+        }
+
+        .controls button {
+            flex: 1
+        }
+
+        nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #15171cf5;
+            display: flex;
+            justify-content: center;
+            padding: 10px 0 calc(10px + env(safe-area-inset-bottom));
+            gap: 5px
+        }
+
+        nav button {
+            border: 0;
+            background: none;
+            font-size: 13px
+        }
+
+        nav button.active {
+            color: #65d9ff
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 6px
+        }
+
+        .metrics div {
+            background: #ffffff0d;
+            padding: 8px;
+            border-radius: 9px;
+            text-align: center;
+            font-size: 13px
+        }
+
+        pre {
+            white-space: pre-wrap;
+            font-size: 12px
+        }
+
+        [hidden] {
+            display: none !important
+        }
+    </style>
 </head>
+
 <body>
-<main>
-<div class="brand">bodiV<span class="blue">AI</span></div>
-<small>UNIVERSAL AI LENS · ALPHA 0.4</small>
-<h1>Scan anything.</h1>
-
-<div class="camera">
- <video id="video" autoplay muted playsinline></video>
- <div class="frame"></div>
- <div class="line"></div>
- <div class="status" id="status">CAMERA OFF</div>
-</div>
-
-<button class="primary" id="start">เปิดกล้อง / Start camera</button>
-<button class="secondary" id="stop">หยุดกล้อง</button>
-
-<p id="message">เล็งกล้องไปที่บาร์โค้ดบนสินค้า</p>
-
-<section class="card" id="result" hidden>
- <small class="blue">PRODUCT FOUND</small>
- <p id="productName"></p>
- <img id="productImage" hidden>
- <p id="brand"></p>
- <small id="quantity"></small>
- <h2 id="energy"></h2>
- <small>ข้อมูลโภชนาการต่อ 100 g</small>
- <div class="nutrients">
-  <div class="nutrient"><strong id="protein">—</strong>Protein</div>
-  <div class="nutrient"><strong id="carbs">—</strong>Carbs</div>
-  <div class="nutrient"><strong id="fat">—</strong>Fat</div>
- </div>
- <label>ปริมาณที่รับประทาน (กรัม)</label>
- <input type="number" id="grams" min="0" placeholder="ระบุปริมาณ">
- <h2 id="total">— kcal</h2>
- <small>แหล่งข้อมูล: Open Food Facts กรุณาตรวจสอบกับฉลากจริง</small>
- <button class="primary" id="save">Confirm & Save</button>
-</section>
-
-<section class="card" id="journal" hidden>
- <h2>Food Journal</h2>
- <div id="logs"></div>
-</section>
-</main>
-
-<nav>
- <div><span>⌂</span>Today</div>
- <div><span>▦</span>Plan</div>
- <div class="active"><span>◎</span>Scan</div>
- <div id="journalTab"><span>▤</span>Journal</div>
- <div><span>♡</span>Body</div>
-</nav>
-
-<script>
-const $ = id => document.getElementById(id);
-let reader;
-let current = null;
-let busy = false;
-let lastCode = "";
-let session = 0;
-
-function stopCamera(){
- session++;
- if(reader) reader.reset();
- reader = null;
- $("status").textContent = "CAMERA OFF";
- $("start").textContent = "เปิดกล้อง / Start camera";
-}
-
-async function startCamera(){
- stopCamera();
- lastCode = "";
- current = null;
- $("result").hidden = true;
- const token = session;
-
- try{
-  reader = new ZXing.BrowserMultiFormatReader();
-  $("status").textContent = "SCANNING";
-  $("message").textContent = "กำลังค้นหาบาร์โค้ดอัตโนมัติ...";
-  $("start").textContent = "Restart camera";
-
-  await reader.decodeFromConstraints(
-   {video:{facingMode:{ideal:"environment"},
-   width:{ideal:1280},height:{ideal:720}},audio:false},
-   "video",
-   (result,error)=>{
-    if(token !== session) return;
-    if(result && !busy){
-     const code = result.getText();
-     if(code !== lastCode && /^\d{8,14}$/.test(code)){
-      lookup(code,token);
-     }
-    }
-   }
-  );
- }catch(e){
-  $("status").textContent = "CAMERA ERROR";
-  $("message").textContent =
-   "ไม่สามารถเปิดกล้องได้ กรุณาตรวจสอบสิทธิ์ Safari";
- }
-}
-
-async function lookup(code,token){
- busy = true;
- lastCode = code;
- current = null;
- $("result").hidden = true;
- $("status").textContent = "BARCODE FOUND";
- $("message").textContent = "กำลังค้นหาข้อมูลสินค้า...";
-
- try{
-  const response = await fetch(
-   "https://world.openfoodfacts.org/api/v2/product/"
-   + encodeURIComponent(code) + ".json"
-  );
-  if(!response.ok) throw Error("Lookup failed");
-  const data = await response.json();
-  if(token !== session) return;
-
-  if(data.status !== 1){
-   $("message").textContent =
-    "อ่านบาร์โค้ดได้: "+code+
-    " แต่ยังไม่พบสินค้าในฐานข้อมูล";
-   $("status").textContent = "NOT IN DATABASE";
-   return;
-  }
-
-  const p = data.product;
-  const n = p.nutriments || {};
-  const raw = n["energy-kcal_100g"];
-  const kcal = raw == null ? null : Number(raw);
-
-  current = {
-   name:p.product_name || p.product_name_ja ||
-   p.product_name_en || "ไม่ทราบชื่อสินค้า",
-   kcal:Number.isFinite(kcal) ? kcal : null,
-   code:code
-  };
-
-  $("productName").textContent = current.name;
-  $("brand").textContent = p.brands || "";
-  $("quantity").textContent = p.quantity || "";
-  $("productImage").hidden = !p.image_front_url;
-  if(p.image_front_url)
-   $("productImage").src = p.image_front_url;
-
-  $("energy").textContent = current.kcal === null
-   ? "ไม่พบข้อมูลพลังงาน"
-   : current.kcal+" kcal / 100 g";
-
-  $("protein").textContent =
-   n.proteins_100g == null ? "—" : n.proteins_100g+" g";
-  $("carbs").textContent =
-   n.carbohydrates_100g == null ? "—" : n.carbohydrates_100g+" g";
-  $("fat").textContent =
-   n.fat_100g == null ? "—" : n.fat_100g+" g";
-
-  $("grams").value = "";
-  $("total").textContent = "— kcal";
-  $("result").hidden = false;
-  $("status").textContent = "PRODUCT FOUND";
-  $("message").textContent = "พบสินค้าแล้ว";
-  $("result").scrollIntoView({behavior:"smooth",block:"nearest"});
-
- }catch(e){
-  if(token === session){
-   $("message").textContent =
-    "ค้นหาไม่สำเร็จ กรุณาลองใหม่";
-   lastCode = "";
-  }
- }finally{
-  busy = false;
- }
-}
-
-$("grams").oninput = ()=>{
- const g = Number($("grams").value);
- $("total").textContent =
-  current && current.kcal !== null && g > 0
-  ? Math.round(current.kcal*g/100)+" kcal"
-  : "— kcal";
-};
-
-$("save").onclick = ()=>{
- const g = Number($("grams").value);
- if(!current || current.kcal === null || g <= 0){
-  alert("กรุณายืนยันปริมาณและข้อมูลพลังงาน");
-  return;
- }
- try{
-  const logs = JSON.parse(localStorage.getItem("bodiLogs") || "[]");
-  logs.push({
-   name:current.name,
-   grams:g,
-   kcal:Math.round(current.kcal*g/100),
-   date:new Date().toISOString()
-  });
-  localStorage.setItem("bodiLogs",JSON.stringify(logs));
-  $("message").textContent = "บันทึกอาหารเรียบร้อย";
-  $("result").hidden = true;
-  current = null;
- }catch(e){alert("ไม่สามารถบันทึกข้อมูลได้")}
-};
-
-$("journalTab").onclick = ()=>{
- $("journal").hidden = false;
- $("logs").replaceChildren();
- try{
-  const logs = JSON.parse(localStorage.getItem("bodiLogs") || "[]");
-  if(!logs.length) $("logs").textContent = "ยังไม่มีรายการอาหาร";
-  logs.slice().reverse().forEach(log=>{
-   const p = document.createElement("p");
-   p.textContent = log.name+" · "+log.grams+" g · "+log.kcal+" kcal";
-   $("logs").appendChild(p);
-  });
- }catch(e){$("logs").textContent = "ไม่สามารถอ่านข้อมูลได้"}
- $("journal").scrollIntoView({behavior:"smooth"});
-};
-
-$("start").onclick = startCamera;
-$("stop").onclick = stopCamera;
-window.addEventListener("pagehide",stopCamera);
-</script>
+    <main><b class="brand">bodiV<span class="blue">AI</span></b>
+        <p><small>HYBRID LIVE VISION · ALPHA 0.5</small></p>
+        <section id="scan">
+            <h1>Scan your food.</h1>
+            <div class="card" id="setup"><label>รหัสทดสอบส่วนตัว (ไม่ใช่ Gemini API Key)<input id="token"
+                        type="password" autocomplete="off"
+                        placeholder="BODIVAI_TEST_TOKEN"></label><small>เก็บในหน่วยความจำหน้านี้เท่านั้น ภาพอาหารจะส่งไป
+                    Gemini เมื่อเปิด AI</small></div>
+            <div class="camera"><video id="video" autoplay muted playsinline></video><canvas id="overlay"
+                    class="overlay"></canvas>
+                <div id="status">CAMERA OFF</div>
+            </div>
+            <div class="controls"><button id="start" class="primary">เปิดกล้อง</button><button
+                    id="again">วิเคราะห์ใหม่</button><button id="stop">หยุด</button></div>
+            <p id="message">เปิดกล้องแล้วเล็งอาหาร</p>
+            <div id="results"></div>
+            <div id="product"></div>
+            <details class="card">
+                <summary>Developer Monitor</summary>
+                <pre id="debug"></pre>
+            </details>
+        </section>
+        <section id="other" hidden></section>
+    </main>
+    <nav><button data-tab="Today">⌂ Today</button><button data-tab="Plan">▦ Plan</button><button data-tab="Scan"
+            class="active">◎ Scan</button><button data-tab="Journal">▤ Journal</button><button data-tab="Body">♡
+            Body</button></nav>
+    <script>
+        const $ = id => document.getElementById(id), endpoint = 'https://bodivai-vision.nuchiiz-pk.workers.dev/analyze';
+        let stream, model, reader, session = 0, active = false, token = '', calls = 0, busy = false, local = [], ai = [], lastSig = null, lastRequest = 0, force = true, barcode = '', product = null, debug = {}, aiSig = null, sceneChanged = false;
+        const LIMIT = 5, frame = document.createElement('canvas'), tiny = document.createElement('canvas'); tiny.width = 24; tiny.height = 18;
+        function log(k, v) { debug[k] = v; $('debug').textContent = Object.entries(debug).map(([a, b]) => a + ': ' + b).join('\n') + '\nGemini requests: ' + calls + '/' + LIMIT }
+        function msg(s) { $('message').textContent = s } function status(s) { $('status').textContent = s }
+        function capture(max = 768) { const v = $('video'); if (!v.videoWidth) return null; const r = Math.min(1, max / Math.max(v.videoWidth, v.videoHeight)); frame.width = Math.round(v.videoWidth * r); frame.height = Math.round(v.videoHeight * r); frame.getContext('2d').drawImage(v, 0, 0, frame.width, frame.height); return frame }
+        function signature() { tiny.getContext('2d').drawImage($('video'), 0, 0, 24, 18); return tiny.getContext('2d').getImageData(0, 0, 24, 18).data }
+        function diff(a, b) { if (!a || !b) return 255; let s = 0; for (let i = 0; i < a.length; i += 4)s += (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2])) / 3; return s / (a.length / 4) }
+        function draw() { const v = $('video'), c = $('overlay'); if (!v.videoWidth) return; c.width = v.videoWidth; c.height = v.videoHeight; const ctx = c.getContext('2d'); const w = c.width, h = c.height; ctx.lineWidth = Math.max(2, w / 350); ctx.font = `${Math.max(15, w / 38)}px sans-serif`; function box(x, y, bw, bh, t, color) { ctx.strokeStyle = color; ctx.strokeRect(x, y, bw, bh); const th = Math.max(22, w / 30), tw = Math.min(w, ctx.measureText(t).width + 12), yy = Math.max(0, y - th); ctx.fillStyle = '#10232de8'; ctx.fillRect(Math.min(x, w - tw), yy, tw, th); ctx.fillStyle = color; ctx.fillText(t, Math.min(x, w - tw) + 5, yy + th * .76, tw - 8) } if (ai.length && !sceneChanged) { for (const a of ai) { const b = a.box_2d; if (!Array.isArray(b) || b.length !== 4 || !b.every(Number.isFinite)) continue; const [y, x, Y, X] = b.map(n => Math.max(0, Math.min(1000, n)) / 1000); if (X > x && Y > y) box(x * w, y * h, (X - x) * w, (Y - y) * h, (a.name_th || a.name_en || 'อาหาร') + (Number.isFinite(a.estimated_kcal) ? ' ~' + Math.round(a.estimated_kcal) + ' kcal' : ''), '#65d9ff') } } else { for (const p of local) { box(...p.bbox, 'กำลังตรวจสอบ · ' + p.class, '#a8b8c4') } } }
+        function stop() { active = false; session++; if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; $('video').srcObject = null; local = []; ai = []; sceneChanged = false; $('overlay').getContext('2d').clearRect(0, 0, $('overlay').width, $('overlay').height); status('CAMERA OFF'); log('Camera', 'off') }
+        async function start() { stop(); token = $('token').value.trim(); $('token').value = ''; const id = session; try { const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 960 }, height: { ideal: 720 } }, audio: false }); if (id !== session) { s.getTracks().forEach(t => t.stop()); return } stream = s; $('video').srcObject = s; await $('video').play(); if (id !== session) return; active = true; force = true; lastSig = null; aiSig = null; barcode = ''; product = null; $('product').replaceChildren(); $('results').replaceChildren(); status('AI LIVE'); log('Camera', 'connected'); msg(token ? 'เล็งอาหารให้นิ่งสักครู่ AI จะวิเคราะห์เอง' : 'กล้องทำงาน แต่ยังไม่ได้ใส่รหัส Gemini'); loop(id); if (!model) { try { model = await cocoSsd.load({ base: 'lite_mobilenet_v2' }); log('Local model', 'ready') } catch (e) { log('Local model', e.message) } } } catch (e) { msg(e.message); log('Camera', e.message) } }
+        async function analyze(id, sig) { if (busy || !token || calls >= LIMIT) return; const f = capture(); if (!f) return; const image = f.toDataURL('image/jpeg', .72).split(',')[1]; busy = true; calls++; lastRequest = Date.now(); lastSig = sig; force = false; status('GEMINI ANALYZING'); log('Gemini', 'requesting'); try { const r = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ image }), signal: AbortSignal.timeout(30000) }); const d = await r.json(); if (id !== session) return; if (!r.ok || !d.success) throw Error(d.error + ' (' + r.status + ')'); if (diff(sig, signature()) > 23) { sceneChanged = true; msg('ภาพเปลี่ยนระหว่างวิเคราะห์ กรุณาเล็งให้นิ่ง'); return } ai = Array.isArray(d.result.items) ? d.result.items : []; aiSig = sig; sceneChanged = false; render(); draw(); log('Gemini', d.processing_ms + ' ms'); msg(ai.length ? 'วิเคราะห์แล้ว ' + ai.length + ' รายการ' : 'ยังไม่พบอาหาร'); } catch (e) { if (id === session) { log('Gemini', e.message); msg('AI: ' + e.message); if (/401|429/.test(e.message)) token = '' } } finally { busy = false; if (id === session) status('AI LIVE'); log('Requests', calls + '/' + LIMIT) } }
+        function render() { const root = $('results'); root.replaceChildren(); for (const a of ai) { const c = document.createElement('div'); c.className = 'card'; const h = document.createElement('h3'); h.textContent = a.name_th || a.name_en || 'ไม่ทราบชื่อ'; c.append(h); const p = document.createElement('p'); p.textContent = Number.isFinite(a.estimated_kcal) ? 'ประมาณ ' + Math.round(a.estimated_kcal) + ' kcal' : 'ยังไม่ทราบพลังงาน'; c.append(p); const m = document.createElement('div'); m.className = 'metrics'; for (const [k, v] of [['Protein', a.protein_g], ['Carbs', a.carbs_g], ['Fat', a.fat_g]]) { const el = document.createElement('div'); el.textContent = k + ' ' + (Number.isFinite(v) ? v.toFixed(1) + ' g' : '—'); m.append(el) } c.append(m); const note = document.createElement('small'); note.textContent = 'AI ประมาณจากภาพ ไม่ใช่ค่าที่วัดจริง · ' + (a.notes || ''); c.append(note); if (Number.isFinite(a.estimated_kcal)) { const b = document.createElement('button'); b.textContent = 'ยืนยันและบันทึก'; b.onclick = () => { save(h.textContent, a.estimated_kcal); b.disabled = true; b.textContent = 'บันทึกแล้ว' }; c.append(document.createElement('br'), b) } root.append(c) } }
+        function save(name, kcal) { try { const l = JSON.parse(localStorage.getItem('bodiLogs') || '[]'); l.push({ name, kcal: Math.round(kcal), date: new Date().toISOString() }); localStorage.setItem('bodiLogs', JSON.stringify(l)) } catch (e) { msg('บันทึกไม่ได้') } }
+        async function scanBarcode(id) { if (!window.ZXing) return; try { if (!reader) reader = new ZXing.MultiFormatReader(); const f = capture(960); if (!f) return; const data = f.getContext('2d').getImageData(0, 0, f.width, f.height); const gray = new Uint8ClampedArray(f.width * f.height); for (let i = 0; i < gray.length; i++)gray[i] = (data.data[i * 4] + 2 * data.data[i * 4 + 1] + data.data[i * 4 + 2]) / 4; const source = new ZXing.RGBLuminanceSource(gray, f.width, f.height); const result = reader.decode(new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(source))); const code = result.getText(); if (!/^\d{8,14}$/.test(code) || code === barcode) return; barcode = code; log('Barcode', code); const r = await fetch('https://world.openfoodfacts.org/api/v2/product/' + code + '.json'); const d = await r.json(); if (id !== session || barcode !== code) return; const root = $('product'); root.replaceChildren(); const c = document.createElement('div'); c.className = 'card'; const h = document.createElement('h3'); h.textContent = d.status === 1 ? (d.product.product_name || d.product.product_name_ja || code) : 'ไม่พบสินค้า ' + code; c.append(h); if (d.status === 1) { const p = d.product, n = p.nutriments || {}, k = Number(n['energy-kcal_100g']); const text = document.createElement('p'); text.textContent = (p.quantity || '') + ' · ' + (n['energy-kcal_100g'] != null && Number.isFinite(k) ? Math.round(k) + ' kcal / 100 g' : 'ไม่มีข้อมูลพลังงาน'); c.append(text); const note = document.createElement('small'); note.textContent = 'Open Food Facts · ตรวจสอบกับฉลากจริง'; c.append(note); if (n['energy-kcal_100g'] != null && Number.isFinite(k)) { const g = document.createElement('input'); g.type = 'number'; g.min = '1'; g.placeholder = 'ปริมาณที่กิน (กรัม)'; const out = document.createElement('p'); g.oninput = () => out.textContent = Number(g.value) > 0 ? Math.round(k * Number(g.value) / 100) + ' kcal' : ''; const b = document.createElement('button'); b.textContent = 'ยืนยันและบันทึกสินค้า'; b.onclick = () => { if (Number(g.value) > 0) { save(h.textContent, k * Number(g.value) / 100); b.disabled = true; b.textContent = 'บันทึกแล้ว' } }; c.append(g, out, b) } } root.append(c) } catch (e) { if (e.name !== 'NotFoundException' && e.name !== 'ChecksumException' && e.name !== 'FormatException') log('Barcode', e.message) } }
+        async function loop(id) { let prev = null, stable = 0, lastBarcode = 0; while (active && id === session) { try { if ($('video').videoWidth) { const sig = signature(); stable = diff(prev, sig) < 8 ? stable + 1 : 0; prev = sig; if (aiSig && diff(aiSig, sig) > 23) { sceneChanged = true; $('results').replaceChildren() } if (model) { const p = await model.detect($('video'), 10, .55); if (id !== session) return; local = p; log('Local objects', p.length) } draw(); if (stable >= 1 && !busy && Date.now() - lastRequest > 10000 && (force || diff(lastSig, sig) > 23)) analyze(id, sig); if (Date.now() - lastBarcode > 2200) { lastBarcode = Date.now(); scanBarcode(id) } if (calls >= LIMIT && !busy) log('Gemini quota', 'session limit reached') } } catch (e) { log('Loop', e.message) } await new Promise(r => setTimeout(r, 450)) } }
+        $('start').onclick = start; $('stop').onclick = stop; $('again').onclick = () => { force = true; msg(calls >= LIMIT ? 'ครบ 5 ครั้งแล้ว' : 'เล็งภาพให้นิ่งเพื่อวิเคราะห์ใหม่') }; window.addEventListener('pagehide', stop); document.addEventListener('visibilitychange', () => { if (document.hidden) stop() }); document.querySelectorAll('nav button').forEach(b => b.onclick = () => { document.querySelectorAll('nav button').forEach(x => x.classList.toggle('active', x === b)); const t = b.dataset.tab; $('scan').hidden = t !== 'Scan'; $('other').hidden = t === 'Scan'; if (t === 'Scan') return; stop(); const root = $('other'); root.replaceChildren(); const h = document.createElement('h1'); h.textContent = t; root.append(h); if (t === 'Today' || t === 'Journal') { let l = []; try { l = JSON.parse(localStorage.getItem('bodiLogs') || '[]') } catch { } if (t === 'Today') l = l.filter(x => new Date(x.date).toDateString() === new Date().toDateString()); const p = document.createElement('p'); p.textContent = 'รวม ' + l.reduce((s, x) => s + Number(x.kcal || 0), 0) + ' kcal'; root.append(p); for (const x of l.slice().reverse()) { const p = document.createElement('div'); p.className = 'card'; p.textContent = x.name + ' · ' + x.kcal + ' kcal'; root.append(p) } } else root.append('อยู่ระหว่างพัฒนา') }); log('Camera', 'off');
+    </script>
 </body>
+
 </html>
