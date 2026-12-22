@@ -320,6 +320,19 @@ $("start").onclick = start;
 $("stop").onclick = stop;
 $("again").onclick = () => {
   if (calls >= LIMIT) return status("8 / 8 · LIMIT");
+  if (!active || busy) return;
+  if (blocked && failures < 3) {
+    stop();
+    msg(
+      T(
+        "ตรวจรหัสหรือโควตา แล้วเปิดกล้องอีกครั้ง|コードと利用上限を確認してください|Check your code or quota, then reopen the camera.",
+      ),
+    );
+    return;
+  }
+  msg(
+    T("กำลังรอภาพนิ่งเพื่อวิเคราะห์ใหม่…|再解析の準備中…|Waiting for a steady frame…"),
+  );
   if (failures >= 3) {
     blocked = false;
     failures = 0;

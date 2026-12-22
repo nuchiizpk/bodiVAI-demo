@@ -150,3 +150,7 @@ input {
 button:disabled {
   opacity: 0.55;
 }
+#allow {
+  width: 100%;
+  margin-bottom: 12px;
+}

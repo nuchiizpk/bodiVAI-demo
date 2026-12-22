@@ -260,14 +260,15 @@ async function start() {
     $("setup").open = false;
     if (!rear) {
       $("allow").hidden = false;
-      status("PREVIEW");
+      $("again").hidden = true;
+      status(T("รอเริ่มสแกน|開始待ち|Ready to start"));
       msg(
         T(
-          "กล้องอาจหันเข้าหาคุณ จัดให้เห็นแต่อาหารก่อนเริ่มส่งภาพ|顔が映らないようにしてから開始してください|This may be a selfie camera. Frame food only before sending images.",
+          "ยังไม่ได้ส่งภาพ จัดให้ใบหน้าอยู่นอกกรอบ แล้วกด “เริ่มสแกนอัตโนมัติ” เพื่อส่งภาพอาหารไป Gemini|まだ送信していません。顔を映さずに自動スキャンを開始してください。|No images sent. Keep faces out of view, then tap Start automatic scanning to send food images to Gemini.",
         ),
       );
       $("allow").onclick = () => {
-        if (id !== session) return;
+        if (id !== session || active) return;
         $("allow").hidden = true;
         activate(id);
       };
@@ -281,6 +282,7 @@ async function start() {
   }
 }
 function activate(id) {
+  $("again").hidden = false;
   active = true;
   force = true;
   lastSig = null;
@@ -404,7 +406,10 @@ async function analyze(id, sig) {
     }
   } finally {
     busy = false;
-    if (id === session) status(tracks.length ? "LIVE TRACKING" : "AI LIVE");
+    if (id === session)
+      status(
+        blocked ? "AI PAUSED" : tracks.length ? "LIVE TRACKING" : "AI LIVE",
+      );
     log("Requests", calls + "/" + LIMIT);
   }
 }
@@ -423,12 +428,27 @@ function cameraUI(on) {
 }
 async function loop(id) {
   let prev,
-    stable = 0;
+    stable = 0,
+    waitingSince = performance.now();
   while (active && id === session) {
     try {
       if ($("video").readyState >= 2) {
         const sig = signature(),
           p = pixels();
+        if (
+          force &&
+          !busy &&
+          !blocked &&
+          performance.now() - waitingSince > 1600 &&
+          Date.now() >= nextRequest
+        ) {
+          msg(
+            T(
+              "ถืออาหารให้นิ่งสักครู่เพื่อเริ่มวิเคราะห์|料理を動かさずにお待ちください|Hold the food steady for a moment",
+            ),
+          );
+          waitingSince = performance.now();
+        }
         stable = diff(prev, sig) < 12 ? stable + 1 : 0;
         prev = sig;
         for (const t of tracks) follow(t, p);
