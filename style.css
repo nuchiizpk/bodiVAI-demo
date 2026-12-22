@@ -150,7 +150,18 @@ input {
 button:disabled {
   opacity: 0.55;
 }
-#allow {
-  width: 100%;
-  margin-bottom: 12px;
+#guide {
+  position: absolute;
+  inset: 10% 25%;
+  border: 2px solid #74edff;
+  border-radius: 10px;
+  box-shadow: 0 0 0 100vmax #0008;
+  pointer-events: none;
+}
+#labelRead:empty {
+  display: none;
+}
+#labelRead {
+  overflow-wrap: anywhere;
+  color: var(--accent);
 }

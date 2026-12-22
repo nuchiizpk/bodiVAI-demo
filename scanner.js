@@ -3,6 +3,9 @@ const $ = (id) => document.getElementById(id),
     location.hostname === "127.0.0.1"
       ? "/analyze"
       : "https://bodivai-vision.nuchiiz-pk.workers.dev/analyze";
+let guideObserver,
+  centered = false,
+  inspecting = false;
 let stream,
   model,
   reader,
@@ -194,7 +197,11 @@ function draw() {
   }
 }
 function stop() {
+  guideObserver?.disconnect();
+  $("video").onresize = null;
   cameraUI(false);
+  $("guide").hidden = true;
+  $("labelRead").textContent = "";
   pending?.abort();
   $("eatStart").hidden = true;
   active = false;
@@ -258,22 +265,27 @@ async function start() {
     if (id !== session) return;
     cameraUI(true);
     $("setup").open = false;
-    if (!rear) {
-      $("allow").hidden = false;
-      $("again").hidden = true;
-      status(T("รอเริ่มสแกน|開始待ち|Ready to start"));
-      msg(
-        T(
-          "ยังไม่ได้ส่งภาพ จัดให้ใบหน้าอยู่นอกกรอบ แล้วกด “เริ่มสแกนอัตโนมัติ” เพื่อส่งภาพอาหารไป Gemini|まだ送信していません。顔を映さずに自動スキャンを開始してください。|No images sent. Keep faces out of view, then tap Start automatic scanning to send food images to Gemini.",
-        ),
-      );
-      $("allow").onclick = () => {
-        if (id !== session || active) return;
-        $("allow").hidden = true;
-        activate(id);
-      };
-      return;
+    centered = !rear;
+    const resizeGuide = () => {
+      const v = $("video"),
+        w = v.clientWidth,
+        h = v.clientHeight;
+      const scale = Math.min(w / v.videoWidth, h / v.videoHeight);
+      $("guide").style.inset =
+        (h - v.videoHeight * scale * 0.8) / 2 +
+        "px " +
+        (w - v.videoWidth * scale * 0.5) / 2 +
+        "px";
+    };
+    resizeGuide();
+    $("video").onresize = resizeGuide;
+    if (typeof ResizeObserver !== "undefined") {
+      guideObserver?.disconnect();
+      guideObserver = new ResizeObserver(resizeGuide);
+      guideObserver.observe($("video"));
     }
+
+    $("guide").hidden = rear;
     activate(id);
   } catch (e) {
     if (id !== session) return;
@@ -299,17 +311,78 @@ function activate(id) {
 }
 async function analyze(id, sig) {
   if (busy || !token || blocked || calls >= LIMIT) return;
-  const f = capture(640);
+  const f = capture(centered ? 960 : 640);
+  if (centered && f) {
+    const ctx = f.getContext("2d");
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0, 0, Math.ceil(f.width * 0.25), f.height);
+    ctx.fillRect(f.width * 0.75, 0, f.width * 0.25, f.height);
+    ctx.fillRect(0, 0, f.width, f.height * 0.1);
+    ctx.fillRect(0, f.height * 0.9, f.width, f.height * 0.1);
+  }
   if (!f) return;
   const ref = pixels(),
     image = f.toDataURL("image/jpeg", 0.75).split(",")[1];
+  if (centered) {
+    if (inspecting) return;
+    inspecting = true;
+    status(T("ตรวจในเครื่อง|端末で確認中|Checking locally"));
+    msg(
+      T(
+        "วางอาหารในกรอบกลาง กำลังตรวจใบหน้าและอ่านฉลาก…|中央に料理を置いてください|Center food. Checking for faces and reading text…",
+      ),
+    );
+    try {
+      const data = await checkFrame(f, image);
+      if (data.words)
+        data.words = data.words.filter(
+          (word) => /[a-z]{4}/i.test(word) || /\d+\s*(g|kcal)\b/i.test(word),
+        );
+      if (id !== session || !active) return;
+      if (!Number.isInteger(data.faces) || data.faces < 0) throw Error();
+      if (data.faces) {
+        status(T("พบใบหน้า|顔を検出|Face detected"));
+        msg(
+          T(
+            "ยังไม่ส่งภาพ ขยับใบหน้าออกจากกรอบกลาง ระบบจะลองอีกครั้งเอง|顔を枠外に移してください|Move your face outside the guide. Retrying automatically.",
+          ),
+        );
+        nextRequest = Date.now() + 850;
+        force = true;
+        return;
+      }
+      $("labelRead").textContent = data.words?.length
+        ? T("ข้อความจากภาพ · |読み取り · |Text detected · ") +
+          data.words.slice(0, 6).join(" · ")
+        : "";
+    } catch {
+      if (id !== session) return;
+      blocked = true;
+      status(T("หยุดส่งภาพ|送信停止|Upload paused"));
+      msg(
+        T(
+          "ตรวจใบหน้าในเครื่องไม่ได้ จึงยังไม่ส่งภาพ ลองอีกครั้งหรือใช้กล้องหลัง|顔検出が利用できません。背面カメラを使用してください|Local check unavailable. Retry or use a rear camera.",
+        ),
+      );
+      failures = 3;
+      return;
+    } finally {
+      inspecting = false;
+    }
+  }
   busy = true;
   calls++;
   lastSig = sig;
   force = false;
   status("GEMINI ANALYZING");
   log("Gemini", "requesting");
-  msg(T("กำลังระบุอาหาร…|解析中…|Identifying…"));
+  msg(
+    T("ส่งภาพอาหารแล้ว กำลังรอ Gemini…|Gemini の応答待ち…|Waiting for Gemini…") +
+      " " +
+      calls +
+      "/" +
+      LIMIT,
+  );
   try {
     const controller = (pending = new AbortController()),
       timer = setTimeout(() => controller.abort(), 30000);
@@ -337,7 +410,7 @@ async function analyze(id, sig) {
     failures = 0;
     nextRequest = Date.now() + 2500;
     const current = pixels();
-    const items = Array.isArray(d.result.items) ? d.result.items : [];
+    const items = Array.isArray(d.result?.items) ? d.result.items : [];
     const found = [];
     for (const item of items) {
       if (!item) continue;
@@ -351,7 +424,10 @@ async function analyze(id, sig) {
       if (follow(t, current, true)) found.push(t);
     }
     tracks = found;
-    ai = found.map((t) => t.item);
+    ai = items.filter(
+      (a) =>
+        a && (a.name_th || a.name_en || a.name_ja || valid(a.estimated_kcal)),
+    );
     render();
     draw();
     log("Gemini", d.processing_ms + " ms");
@@ -363,7 +439,16 @@ async function analyze(id, sig) {
             "ยังไม่พบอาหารที่ยืนยันตำแหน่งได้|料理を確認できません|No confirmed food yet",
           ),
     );
-    if (!ai.length) nextRequest = Date.now() + 2500;
+    if (!ai.length) {
+      nextRequest = Date.now() + 3000;
+      force = calls < 2;
+    }
+    if (ai.length && !tracks.length)
+      msg(
+        T(
+          "ผลจากภาพล่าสุด · ยังจับตำแหน่งไม่ได้|直前の画像・追跡なし|Last scan · position unavailable",
+        ),
+      );
   } catch (e) {
     if (id === session) {
       failures++;
@@ -422,7 +507,6 @@ function cameraUI(on) {
   $("start").hidden = on;
   $("again").hidden = $("stop").hidden = !on;
   if (!on) {
-    $("allow").hidden = true;
     $("results").replaceChildren();
   }
 }
@@ -438,6 +522,7 @@ async function loop(id) {
         if (
           force &&
           !busy &&
+          !inspecting &&
           !blocked &&
           performance.now() - waitingSince > 1600 &&
           Date.now() >= nextRequest
@@ -455,13 +540,13 @@ async function loop(id) {
         const kept = tracks.filter((t) => t.misses < 6);
         if (kept.length !== tracks.length) {
           tracks = kept;
-          ai = tracks.map((t) => t.item);
-          render();
+          // Keep the last analysis visible while reacquiring the object.
           force = true;
         }
         draw();
         if (
           !busy &&
+          !inspecting &&
           !blocked &&
           Date.now() >= nextRequest &&
           stable >= 2 &&
@@ -476,4 +561,33 @@ async function loop(id) {
     }
     await new Promise((r) => setTimeout(r, 75));
   }
+}
+let faceCheck;
+async function checkFrame(canvas, image) {
+  if (location.hostname === "127.0.0.1") {
+    const r = await fetch("http://127.0.0.1:8175/inspect", {
+      method: "POST",
+      body: image,
+      signal: AbortSignal.timeout(10000),
+    });
+    return r.json();
+  }
+  const base = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21";
+  if (!faceCheck) {
+    const { FaceDetector, FilesetResolver } = await import(
+      base + "/vision_bundle.mjs"
+    );
+    faceCheck = await FaceDetector.createFromOptions(
+      await FilesetResolver.forVisionTasks(base + "/wasm"),
+      {
+        baseOptions: {
+          modelAssetPath:
+            "https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite",
+        },
+        runningMode: "IMAGE",
+        minDetectionConfidence: 0.5,
+      },
+    );
+  }
+  return { faces: faceCheck.detect(canvas).detections.length };
 }

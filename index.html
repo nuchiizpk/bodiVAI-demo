@@ -203,15 +203,11 @@
               <path stroke-width="1" d="M5 87H195" />
             </svg>
           </div>
+          <div id="guide" hidden></div>
           <div id="status"></div>
         </div>
         <p id="message" role="status"></p>
-        <button
-          class="primary"
-          id="allow"
-          hidden
-          data-t="เริ่มสแกนอัตโนมัติ|自動スキャンを開始|Start automatic scanning"
-        ></button>
+        <p id="labelRead"></p>
         <details id="setup" class="card">
           <summary data-t="รหัสส่วนตัว|アクセスコード|Private access"></summary>
           <input
@@ -229,7 +225,7 @@
           <button
             class="primary"
             id="start"
-            data-t="เปิดกล้อง|カメラを開く|Open camera"
+            data-t="เปิดกล้องและสแกนทันที|カメラで自動スキャン|Open camera and scan"
           ></button
           ><button hidden id="again" data-t="วิเคราะห์ใหม่|再解析|Retry"></button
           ><button hidden id="stop" data-t="หยุด|停止|Stop"></button>
